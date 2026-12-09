@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>User的衣柜</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+  /* ===== 字体与设计变量 ===== */
+  :root {
+    --bg: #EDE9E3; --bg-desktop: #DCD7CF; --surface: #FFFFFF; --surface-soft: #F5F2ED;
+    --ink: #17171A; --ink-2: #55514C; --ink-3: #8B8479; --line: #E7E1D8; --dashed: #C8C0B4;
+    --terra: #C0704F; --terra-bg: #F7E9E2; --sage: #5B7E64; --sage-bg: #E7EFE9;
+    --radius-xl: 26px; --radius-lg: 18px; --radius-md: 14px; --radius-pill: 9999px;
+    --shadow-sm: 0 1px 2px rgba(24,24,27,0.035), 0 6px 18px -10px rgba(24,24,27,0.10);
+    --shadow-md: 0 2px 6px rgba(24,24,27,0.05), 0 16px 38px -18px rgba(24,24,27,0.22);
+    --shadow-nav: 0 2px 8px rgba(24,24,27,0.06), 0 18px 40px -16px rgba(24,24,27,0.28);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+    --font: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-display: "Noto Serif SC", "Songti SC", -apple-system, "PingFang SC", "Microsoft YaHei", serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; padding: 0; background: var(--bg-desktop); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { background-image: radial-gradient(120% 60% at 50% -10%, #F3EEE7 0%, #DCD7CF 62%, #D7D1C8 100%); background-attachment: fixed; }
+  ::selection { background: rgba(192,112,79,0.22); }
+  button, input, textarea, select { font-family: inherit; }
+  button { -webkit-appearance: none; }
+
+  .app-shell { width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; background: var(--bg); position: relative; padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 60px rgba(24,24,27,0.10); background-image: radial-gradient(90% 40% at 50% 0%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 70%); }
+  @media (min-width: 540px) { body { padding: 22px 0; } .app-shell { min-height: calc(100vh - 44px); border-radius: 38px; overflow: hidden; } }
+
+  /* ===== 顶栏 ===== */
+  .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 20px 20px 12px; background: rgba(237,233,227,0.82); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-bottom: 1px solid transparent; transition: border-color 0.3s var(--ease-soft), background 0.3s var(--ease-soft), padding 0.3s var(--ease-soft); }
+  .topbar.scrolled { border-bottom-color: var(--line); background: rgba(237,233,227,0.94); padding-top: 15px; }
+  .topbar-title { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: 0.2px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size 0.28s var(--ease); }
+  .topbar.scrolled .topbar-title { font-size: 18px; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; background: var(--surface); border-radius: var(--radius-pill); font-size: 12px; font-weight: 500; color: var(--ink-2); box-shadow: var(--shadow-sm); cursor: pointer; max-width: 152px; border: 1px solid rgba(255,255,255,0.9); position: relative; overflow: hidden; transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+  .status-pill:active { transform: scale(0.96); }
+  .status-pill span.model-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.01em; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; transition: background 0.3s ease; }
+  .status-dot.ok { background: var(--sage); box-shadow: 0 0 0 0 rgba(91,126,100,0.5); animation: pulseDot 2.4s ease-out infinite; }
+  .status-dot.err { background: var(--terra); }
+  .icon-circle-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #FFF; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.2s var(--ease), background 0.2s ease; flex-shrink: 0; font-family: inherit; font-size: 11px; font-weight: 700; position: relative; overflow: hidden; }
+  .icon-circle-btn:active { transform: scale(0.92) rotate(-8deg); }
+
+  /* ===== 页面切换与入场 ===== */
+  .page { display: none; padding: 6px 18px 34px; }
+  .page.active { display: block; animation: pageIn 0.34s var(--ease) both; }
+  .page.active > * { animation: cardIn 0.52s var(--ease) both; }
+  .page.active > *:nth-child(1) { animation-delay: 0.02s; }
+  .page.active > *:nth-child(2) { animation-delay: 0.06s; }
+  .page.active > *:nth-child(3) { animation-delay: 0.10s; }
+  .page.active > *:nth-child(4) { animation-delay: 0.14s; }
+  .page.active > *:nth-child(5) { animation-delay: 0.18s; }
+  .page.active > *:nth-child(6) { animation-delay: 0.21s; }
+  .page.active > *:nth-child(7) { animation-delay: 0.24s; }
+  .page.active > *:nth-child(n+8) { animation-delay: 0.27s; }
+  @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ===== 卡片与入口 ===== */
+  .home-eyebrow { display: flex; align-items: center; gap: 9px; font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.12em; margin: 4px 4px 10px; }
+  .home-eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--terra); flex-shrink: 0; }
+  .home-eyebrow::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .card { background: var(--surface); border-radius: var(--radius-xl); padding: 19px 19px 18px; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.9); margin-bottom: 12px; transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease); }
+  .dashed-card { border: 1.5px dashed var(--dashed); background: rgba(255,255,255,0.42); border-radius: var(--radius-xl); padding: 14px 17px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; margin-bottom: 12px; position: relative; overflow: hidden; transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s var(--ease); }
+  .dashed-card:hover { background: rgba(255,255,255,0.68); border-color: var(--ink-3); }
+  .dashed-card:active { transform: scale(0.99); }
+  .dashed-card svg { transition: transform 0.25s var(--ease); flex-shrink: 0; }
+  .dashed-card:hover svg { transform: translateX(3px); }
+  .hero-entry { display: flex; align-items: center; gap: 14px; cursor: pointer; position: relative; overflow: hidden; }
+  .hero-entry:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .hero-entry:active { transform: scale(0.988); }
+  .hero-entry::after { content: ""; position: absolute; top: 50%; right: 16px; width: 7px; height: 7px; border-top: 1.6px solid var(--ink-3); border-right: 1.6px solid var(--ink-3); transform: translateY(-50%) rotate(45deg); opacity: 0.42; transition: transform 0.25s var(--ease), opacity 0.25s ease; }
+  .hero-entry:hover::after { transform: translateY(-50%) translateX(2px) rotate(45deg); opacity: 0.85; }
+  .entry-icon { width: 48px; height: 48px; border-radius: 16px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; color: var(--ink); flex-shrink: 0; transition: transform 0.32s var(--ease); }
+  .hero-entry:hover .entry-icon { transform: rotate(-6deg) scale(1.04); }
+  .entry-icon.dark { background: var(--ink); color: #FFF; }
+  .entry-icon.terra { background: var(--terra-bg); color: var(--terra); }
+  .entry-icon.sage { background: var(--sage-bg); color: var(--sage); }
+  .entry-icon.soft { background: var(--surface-soft); color: var(--ink-2); }
+  .entry-body { flex: 1; min-width: 0; padding-right: 22px; }
+  .entry-title { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; letter-spacing: 0.2px; }
+  .entry-desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.55; letter-spacing: 0.01em; }
+  .creator-statement { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-lg); background: rgba(255,255,255,0.5); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.7; text-align: center; user-select: none; letter-spacing: 0.01em; }
+
+  /* ===== 徽章与按钮 ===== */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; white-space: nowrap; letter-spacing: 0.02em; transition: transform 0.2s var(--ease); }
+  .badge.terra { background: var(--terra-bg); color: var(--terra); }
+  .badge.sage { background: var(--sage-bg); color: var(--sage); }
+  .badge.dark { background: var(--ink); color: #FFF; }
+  .badge.soft { background: var(--surface-soft); color: var(--ink-2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: var(--radius-pill); padding: 12px 18px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; letter-spacing: 0.02em; position: relative; overflow: hidden; transition: transform 0.16s var(--ease), box-shadow 0.2s var(--ease), background 0.2s ease, opacity 0.16s ease; }
+  .btn:hover { box-shadow: 0 6px 18px -10px rgba(24,24,27,0.35); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; pointer-events: none; }
+  .btn-primary { background: var(--ink); color: #FFF; }
+  .btn-primary:hover { background: #2A2A2F; }
+  .btn-white { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .btn-soft { background: var(--surface-soft); color: var(--ink); }
+  .btn-terra { background: var(--terra-bg); color: var(--terra); }
+  .btn-sage { background: var(--sage-bg); color: var(--sage); }
+  .btn-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .btn-row .btn { padding: 11px 16px; }
+  .btn-row .btn-primary { flex: 1; }
+  .btn-row .btn-soft, .btn-row .btn-terra { flex-shrink: 0; min-width: 92px; }
+  .btn-sm { padding: 9px 15px; font-size: 12.5px; }
+  .btn-xs { padding: 6px 12px; font-size: 12px; }
+  .btn-block { width: 100%; flex-shrink: 1; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: var(--ink-2); font-size: 12.5px; font-weight: 600; padding: 7px 4px; cursor: pointer; font-family: inherit; border-radius: var(--radius-pill); position: relative; overflow: hidden; transition: color 0.2s ease, transform 0.18s var(--ease); }
+  .back-link::before { content: "←"; font-size: 14px; line-height: 1; transition: transform 0.24s var(--ease); }
+  .back-link:hover { color: var(--ink); }
+  .back-link:hover::before { transform: translateX(-3px); }
+  .back-link:active { transform: scale(0.96); }
+
+  /* ===== 导轨（人设卡切换） ===== */
+  .rail-scroll { display: flex; gap: 9px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .rail-scroll::-webkit-scrollbar { display: none; }
+  .rail-pill { flex-shrink: 0; min-width: 78px; padding: 10px 14px; border-radius: 26px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.9); font-family: inherit; position: relative; overflow: hidden; scroll-snap-align: center; transition: transform 0.22s var(--ease), background 0.26s ease, color 0.26s ease, box-shadow 0.26s ease; }
+  .rail-pill:active { transform: scale(0.95); }
+  .rail-pill .rail-sub { font-size: 10.5px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.04em; transition: color 0.26s ease; }
+  .rail-pill .rail-main { font-size: 14px; font-weight: 700; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail-pill .rail-count { font-size: 10.5px; color: var(--ink-3); transition: color 0.26s ease; }
+  .rail-pill.active { background: var(--ink); color: #FFF; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .rail-pill.active .rail-sub, .rail-pill.active .rail-count { color: rgba(255,255,255,0.72); }
+  .rail-pill.add-pill { background: rgba(255,255,255,0.42); border: 1.5px dashed var(--dashed); box-shadow: none; color: var(--ink-2); min-width: 64px; }
+  .rail-pill.add-pill:hover { background: rgba(255,255,255,0.7); border-color: var(--ink-3); }
+  .rail-pill.add-pill .rail-main { transition: transform 0.3s var(--ease); }
+  .rail-pill.add-pill:hover .rail-main { transform: rotate(90deg); }
+
+  /* ===== 分类折叠卡（高度动画） ===== */
+  .cat-card { background: var(--surface); border-radius: var(--radius-xl); margin-bottom: 11px; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.9); overflow: hidden; transition: box-shadow 0.25s var(--ease), border-color 0.25s ease; }
+  .cat-card.open { box-shadow: var(--shadow-md); }
+  .cat-head { padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; position: relative; overflow: hidden; transition: background 0.2s ease; }
+  .cat-head:hover { background: #FCFBF9; }
+  .cat-head-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .cat-title-row { display: flex; align-items: center; gap: 7px; }
+  .cat-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: 0.01em; }
+  .cat-preview { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s ease; }
+  .cat-preview.has-val { color: var(--terra); font-weight: 500; }
+  .cat-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mini-tool { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--surface-soft); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.18s var(--ease), background 0.22s ease, color 0.22s ease; }
+  .mini-tool:hover { background: #EDE9E2; }
+  .mini-tool:active { transform: scale(0.88); }
+  .mini-tool.locked { background: var(--terra-bg); color: var(--terra); }
+  .cat-chevron { color: var(--ink-3); transition: transform 0.32s var(--ease); display: inline-flex; }
+  .cat-card.open .cat-chevron { transform: rotate(180deg); }
+  .cat-body { height: 0; overflow: hidden; opacity: 0; border-top: 1px solid transparent; padding: 0; transition: height 0.38s var(--ease), opacity 0.3s ease; }
+  .cat-card.open .cat-body { height: auto; opacity: 1; border-top-color: var(--surface-soft); }
+  .cat-body > .cat-body-inner { padding: 12px 16px 16px; }
+
+  /* ===== 分段控件 ===== */
+  .seg-track { display: flex; gap: 4px; background: var(--surface-soft); padding: 4px; border-radius: var(--radius-pill); margin-bottom: 9px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .seg-track::-webkit-scrollbar { display: none; }
+  .seg-btn { flex: 1 0 auto; border: none; background: transparent; padding: 9px 13px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; color: var(--ink-3); cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; position: relative; overflow: hidden; transition: color 0.2s ease, background 0.26s var(--ease), transform 0.2s var(--ease), box-shadow 0.26s var(--ease); }
+  .seg-btn:active { transform: scale(0.96); }
+  .seg-btn.active { background: var(--ink); color: #FFF; box-shadow: var(--shadow-md); }
+  .seg-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--terra); color: #FFF; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transition: background 0.26s ease, color 0.26s ease; }
+  .seg-btn.active .seg-count { background: #FFF; color: var(--ink); }
+  .seg-rec { font-size: 10px; color: var(--sage); font-weight: 700; letter-spacing: 0.02em; }
+  .seg-btn.active .seg-rec { color: rgba(255,255,255,0.78); }
+  .seg-desc { font-size: 11.5px; color: var(--ink-3); margin: 0 4px 10px; line-height: 1.6; animation: fadeIn 0.3s var(--ease) both; }
+  .group-label { font-size: 12px; font-weight: 700; color: var(--ink-2); margin: 13px 0 7px; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: space-between; }
+
+  /* ===== 标签 chip ===== */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { padding: 8px 13px; border-radius: var(--radius-pill); background: var(--surface-soft); color: var(--ink-2); font-size: 12.5px; font-weight: 500; border: 1px solid transparent; cursor: pointer; font-family: inherit; user-select: none; text-align: left; position: relative; overflow: hidden; letter-spacing: 0.01em; transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s ease, transform 0.16s var(--ease), box-shadow 0.22s var(--ease); }
+  .chip:hover { background: #EEEAE3; }
+  .chip:active { transform: scale(0.94); }
+  .chip.selected { background: var(--ink); color: #FFF; box-shadow: 0 6px 16px -10px rgba(24,24,27,0.55); border-color: var(--ink); }
+  .chip.custom-chip { border-style: dashed; border-color: var(--dashed); background: transparent; color: var(--ink-2); }
+  .chip.custom-chip:hover { border-color: var(--ink-3); background: rgba(255,255,255,0.6); }
+  .chip.custom-tag-selected { background: var(--terra); color: #FFF; border-color: var(--terra); }
+  .chip.pop { animation: chipPop 0.42s var(--ease); }
+  @keyframes chipPop { 0% { transform: scale(1); } 38% { transform: scale(1.11); } 68% { transform: scale(0.965); } 100% { transform: scale(1); } }
+  .bump { animation: bump 0.46s var(--ease); }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  /* ===== 工具条 / 表单 ===== */
+  .workshop-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .input, .textarea, .select { width: 100%; border: 1px solid var(--line); background: var(--surface-soft); border-radius: var(--radius-md); padding: 11px 13px; font-size: 13.5px; color: var(--ink); font-family: inherit; outline: none; letter-spacing: 0.01em; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.22s ease; }
+  .input:focus, .textarea:focus, .select:focus { border-color: var(--ink); background: #FFF; box-shadow: 0 0 0 3px rgba(24,24,27,0.06); }
+  .textarea { resize: vertical; min-height: 90px; line-height: 1.72; }
+  .input::placeholder, .textarea::placeholder { color: #A8A199; }
+
+  /* ===== 流程步骤与人设摘要条 ===== */
+  .flow-steps { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px 8px; background: rgba(255,255,255,0.68); border-radius: var(--radius-lg); padding: 11px 14px; margin-bottom: 12px; font-size: 11px; color: var(--ink-2); font-weight: 600; border: 1px solid rgba(255,255,255,0.9); }
+  .flow-step-dot { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .flow-step-num { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #FFF; font-size: 10.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .prompt-history-item { padding: 12px 13px; border-radius: var(--radius-md); background: var(--surface-soft); margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 0.2s ease, transform 0.18s var(--ease); }
+  .prompt-history-item:hover { background: #EEE9E2; transform: translateX(2px); }
+  .prompt-history-text { font-size: 13px; color: var(--ink); flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
+
+  .mode-mini-switch { display: inline-flex; background: var(--surface-soft); padding: 3px; border-radius: var(--radius-pill); gap: 2px; flex-wrap: wrap; }
+  .mode-mini-btn { border: none; background: transparent; padding: 5px 11px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; font-family: inherit; transition: background 0.24s ease, color 0.24s ease; }
+  .mode-mini-btn.active { background: var(--ink); color: #FFF; }
+
+  /* ===== 标签与人设摘要条 ===== */
+  .tag-summary-strip { background: rgba(255,255,255,0.75); border-radius: var(--radius-lg); padding: 13px 15px; margin-bottom: 12px; font-size: 12px; color: var(--ink-2); border: 1px solid rgba(255,255,255,0.9); transition: background 0.24s ease; }
+  .tag-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
+  .tag-strip-summary { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tag-strip-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 600; flex-shrink: 0; }
+  .tag-strip-body { display: none; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+  .tag-summary-strip.open .tag-strip-body { display: block; animation: fadeIn 0.32s var(--ease) both; }
+  .tag-summary-strip.open .tag-strip-toggle .cat-chevron { transform: rotate(180deg); }
+  .tag-strip-group { margin-bottom: 11px; }
+  .tag-strip-group:last-child { margin-bottom: 0; }
+  .tag-strip-group-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; letter-spacing: 0.02em; }
+  .tag-summary-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  /* ===== 穿搭结果卡片 ===== */
+  .outfit-variant-card { background: var(--surface); border-radius: var(--radius-xl); padding: 16px 17px; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.92); margin-bottom: 12px; transition: box-shadow 0.24s var(--ease); }
+  .outfit-variant-card:hover { box-shadow: var(--shadow-md); }
+  .variant-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .variant-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .variant-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--ink); }
+  .script-editor { width: 100%; min-height: 84px; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 13px 14px; font-size: 13.5px; line-height: 1.78; color: var(--ink); background: var(--surface-soft); font-family: inherit; outline: none; resize: vertical; letter-spacing: 0.015em; transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease; }
+  .script-editor:focus { background: #FFF; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(24,24,27,0.05); }
+  .script-editor::placeholder { color: #A8A199; line-height: 1.7; }
+  .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+
+  /* ===== 衣柜收藏夹时间线 ===== */
+  .timeline-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; position: relative; opacity: 0; }
+  .timeline-item.revealed { animation: revealIn 0.6s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes revealIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .timeline-time { width: 50px; flex-shrink: 0; padding-top: 12px; position: relative; }
+  .timeline-time .t-main { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .timeline-time .t-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .timeline-card { flex: 1; min-width: 0; background: var(--surface); border-radius: var(--radius-xl); padding: 16px; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.9); transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease); }
+  .timeline-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .lib-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; word-break: break-word; line-height: 1.45; letter-spacing: 0.2px; }
+  .lib-sub { font-size: 12.5px; color: var(--ink-2); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.65; }
+  .lib-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+  .lib-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--surface-soft); gap: 6px; flex-wrap: wrap; }
+
+  /* ===== 设置页 ===== */
+  .setting-group-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ink-3); margin: 20px 4px 9px; letter-spacing: 0.04em; }
+  .setting-group-label::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--terra); opacity: 0.75; flex-shrink: 0; }
+  .setting-group-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--surface-soft); }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row label { font-size: 14px; font-weight: 600; color: var(--ink); flex-shrink: 0; }
+  .setting-inline-input { flex: 1; border: none; background: transparent; text-align: right; font-size: 13.5px; color: var(--ink-2); outline: none; font-family: inherit; min-width: 0; padding: 2px 0; transition: color 0.2s ease; }
+  .setting-inline-input:focus { color: var(--ink); }
+  .slider-block { padding: 13px 0; border-bottom: 1px solid var(--surface-soft); }
+  .slider-block:last-child { border-bottom: none; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; font-size: 13.5px; font-weight: 600; }
+  .slider-val { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12.5px; background: var(--surface-soft); padding: 2px 9px; border-radius: var(--radius-pill); }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ink) 0%, var(--ink) var(--fill, 50%), var(--line) var(--fill, 50%), var(--line) 100%); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -6.5px; border-radius: 50%; background: #FFF; border: 2px solid var(--ink); box-shadow: 0 2px 6px rgba(24,24,27,0.18); transition: transform 0.18s var(--ease); }
+  input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
+  input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--line); }
+  input[type="range"]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--ink); }
+  input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: #FFF; border: 2px solid var(--ink); box-shadow: 0 2px 6px rgba(24,24,27,0.18); }
+  .switch { position: relative; width: 46px; height: 26px; display: inline-block; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch-slider { position: absolute; inset: 0; background: var(--line); border-radius: var(--radius-pill); transition: background 0.28s var(--ease-soft); cursor: pointer; }
+  .switch-slider:before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #FFF; border-radius: 50%; transition: transform 0.28s var(--ease); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+  .switch input:checked + .switch-slider { background: var(--ink); }
+  .switch input:checked + .switch-slider:before { transform: translateX(20px); }
+
+  /* ===== 底部导航（5栏适配） ===== */
+  .bottom-nav-wrap { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; z-index: 50; padding: 0 14px; }
+  .bottom-nav { pointer-events: auto; width: 100%; max-width: 440px; background: rgba(255,255,255,0.94); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border-radius: var(--radius-pill); padding: 6px 7px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-nav); border: 1px solid rgba(255,255,255,0.9); }
+  .nav-item { border: none; background: transparent; color: var(--ink-2); border-radius: var(--radius-pill); padding: 9px 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600; position: relative; overflow: hidden; transition: background 0.3s var(--ease), color 0.3s var(--ease), padding 0.3s var(--ease), transform 0.18s var(--ease); }
+  .nav-item:active { transform: scale(0.94); }
+  .nav-item svg { transition: transform 0.3s var(--ease); flex-shrink: 0; }
+  .nav-item.active { background: var(--ink); color: #FFF; padding: 9px 15px; }
+  .nav-item.active svg { transform: scale(1.06); }
+  .nav-text { display: none; animation: fadeIn 0.3s var(--ease) both; white-space: nowrap; }
+  .nav-item.active .nav-text { display: inline; }
+
+  /* ===== Toast ===== */
+  .toast { position: fixed; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(16px) scale(0.94); background: rgba(23,23,26,0.94); color: #FFF; padding: 11px 19px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; z-index: 120; opacity: 0; pointer-events: none; transition: opacity 0.26s ease, transform 0.42s var(--ease); box-shadow: var(--shadow-md); max-width: 88vw; text-align: center; letter-spacing: 0.02em; backdrop-filter: blur(8px); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  /* ===== 弹窗 ===== */
+  .modal-mask { position: fixed; inset: 0; background: rgba(24,24,27,0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: flex-end; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: opacity 0.28s ease, visibility 0.28s ease; }
+  .modal-mask.show { opacity: 1; visibility: visible; }
+  .modal-box { width: 100%; max-width: 380px; background: var(--surface); border-radius: 28px; padding: 22px; box-shadow: var(--shadow-md); transform: translateY(24px) scale(0.97); opacity: 0; transition: transform 0.42s var(--ease), opacity 0.3s ease; }
+  .modal-mask.show .modal-box { transform: none; opacity: 1; }
+  @media (min-height: 620px) { .modal-mask { align-items: center; } }
+  .modal-title { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; margin-bottom: 14px; letter-spacing: 0.2px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* ===== 加载态 ===== */
+  .loading-bar { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--terra); font-weight: 600; animation: fadeIn 0.3s var(--ease) both; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--terra-bg); border-top-color: var(--terra); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .progress-line { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 200; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; background: linear-gradient(90deg, rgba(192,112,79,0) 0%, var(--terra) 35%, var(--sage) 65%, rgba(91,126,100,0) 100%); background-size: 220% 100%; animation: flow 1.4s linear infinite; }
+  body.busy .progress-line { opacity: 1; }
+  @keyframes flow { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(91,126,100,0.45); } 70% { box-shadow: 0 0 0 7px rgba(91,126,100,0); } 100% { box-shadow: 0 0 0 0 rgba(91,126,100,0); } }
+
+  /* ===== 空状态 / 提示 / 涟漪 ===== */
+  .empty-state { text-align: center; padding: 52px 20px; color: var(--ink-3); }
+  .empty-state p { margin: 10px 0 0; font-size: 13px; line-height: 1.7; }
+  .hint-note { font-size: 12px; color: var(--ink-3); padding: 2px 6px 10px; line-height: 1.65; letter-spacing: 0.01em; }
+  .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.22; pointer-events: none; transform: scale(0); animation: rippleAnim 0.62s ease-out forwards; }
+  @keyframes rippleAnim { to { transform: scale(2.6); opacity: 0; } }
+
+  textarea::-webkit-scrollbar { width: 5px; }
+  textarea::-webkit-scrollbar-thumb { background: #D3CCC2; border-radius: 3px; }
+  :focus-visible { outline: 2px solid rgba(192,112,79,0.55); outline-offset: 2px; }
+  .input:focus-visible, .textarea:focus-visible, .select:focus-visible, .script-editor:focus-visible, .setting-inline-input:focus-visible { outline: none; }
+
+  @media (max-width: 414px) {
+    .workshop-bar { gap: 5px; }
+    .workshop-bar .btn-xs { padding: 5px 10px; font-size: 11.5px; gap: 4px; }
+    .workshop-bar .badge { font-size: 10.5px; padding: 3px 8px; }
+    .page { padding-left: 15px; padding-right: 15px; }
+    .card { padding: 17px 16px 16px; }
+    .topbar { padding-left: 16px; padding-right: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    .timeline-item { opacity: 1; }
+  }
+
+  /* ===== 页面水印与署名 ===== */
+  .creator-credit { display: block; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); color: var(--ink-2); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; }
+  .watermark-layer { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; z-index: 40; }
+  .watermark-layer span { position: absolute; transform: rotate(-24deg); transform-origin: 0 0; white-space: nowrap; font-size: 10px; line-height: 1.2; color: rgba(23,23,26,0.065); letter-spacing: 0.04em; font-weight: 500; }
+
+  /* ===== 模型调用说明 ===== */
+  .flow-cost { margin-top: 10px; padding: 15px 16px 14px; border-radius: var(--radius-lg); background: rgba(255,255,255,0.52); border: 1px solid var(--line); }
+  .flow-cost-head { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.02em; margin-bottom: 11px; }
+  .flow-cost-head::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--sage); flex-shrink: 0; }
+  .flow-cost-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .flow-cost-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink-3); }
+  .flow-cost-list li b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .flow-cost-note { margin-top: 10px; font-size: 11px; line-height: 1.75; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="watermark-layer" id="watermarkLayer" aria-hidden="true"></div>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">User的衣柜</div>
+    <div class="topbar-actions">
+      <button class="status-pill" onclick="switchPage('settings')">
+        <span class="status-dot" id="topStatusDot"></span>
+        <span class="model-label" id="topModelText">配置接口</span>
+      </button>
+      <button class="icon-circle-btn" title="API 接口设置" onclick="switchPage('settings')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 首页 ==================== -->
+  <main id="page-home" class="page active">
+    <div class="home-eyebrow">四大核心板块</div>
+
+    <!-- 1. 今天想穿什么？ -->
+    <div class="card hero-entry" onclick="switchPage('chat')">
+      <div class="entry-icon terra">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="entry-body">
+        <div class="entry-title">今天想穿什么？ <span class="badge terra">一句话高定</span></div>
+        <div class="entry-desc">一句话说出场合与想法，系统自动调用标签库并结合「我的人设」直出穿搭</div>
+      </div>
+    </div>
+
+    <!-- 2. 自定穿搭 -->
+    <div class="card hero-entry" onclick="startCustomWorkshop()">
+      <div class="entry-icon sage">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div class="entry-body">
+        <div class="entry-title">自定穿搭 <span class="badge sage">九大类随时代联动</span></div>
+        <div class="entry-desc">自由挑选时代、场合、风格、色系、款式、鞋履、妆发与配饰，精准定制</div>
+      </div>
+    </div>
+
+    <!-- 3. 随机穿搭 -->
+    <div class="card hero-entry" onclick="startRandomOutfit()">
+      <div class="entry-icon dark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
+      </div>
+      <div class="entry-body">
+        <div class="entry-title">随机穿搭 <span class="badge dark">同频抽签直出</span></div>
+        <div class="entry-desc">程序按所选时代自动抽取成套协调标签，结合你的人设一键生成穿搭描写</div>
+      </div>
+    </div>
+
+    <!-- 4. 我的人设 -->
+    <div class="card hero-entry" onclick="switchPage('persona')">
+      <div class="entry-icon soft">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="entry-body">
+        <div class="entry-title">我的人设 <span class="badge soft" id="homePersonaBadge">当前生效</span></div>
+        <div class="entry-desc" id="homePersonaSummary">填写你的身高体型、肤色五官与外貌特征，系统将据此为你量身裁剪</div>
+      </div>
+    </div>
+
+    <!-- 当前草稿快捷入口 -->
+    <div class="dashed-card" onclick="openCurrentDraft()">
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:14px;">继续当前穿搭方案</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;" id="draftSummaryText">尚未选择标签，点击进入穿搭标签工坊</div>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <!-- 最近收藏的穿搭 -->
+    <div class="card" style="padding:15px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13.5px;font-weight:700;">最近收入衣柜的穿搭</span>
+        <button class="btn btn-soft btn-xs" onclick="switchPage('library')">查看全部</button>
+      </div>
+      <div id="homeRecentList"></div>
+    </div>
+
+    <div class="creator-statement">
+      创作者声明：本工具与生成内容仅供个人自娱游玩，严禁任何形式的商用、倒卖、搬运及自媒体公开发布。
+      <span class="creator-credit">本页面由小呔免费制作，意见反馈（3084502179）</span>
+    </div>
+
+    <div class="flow-cost">
+      <div class="flow-cost-head">生成机制与对话次数说明</div>
+      <ul class="flow-cost-list">
+        <li><span>「今天想穿什么？」（调取标签 + 结合人设生成穿搭）</span><b>1–2 次</b></li>
+        <li><span>「自定穿搭」 / 「随机穿搭」生成三版本描写</span><b>1 次</b></li>
+        <li><span>按意见微调当前穿搭</span><b>1 次</b></li>
+      </ul>
+      <div class="flow-cost-note">所有穿搭描述均严格遵循<b>「字数精炼、精准概括、绝不抢戏或推进剧情」</b>原则，一次输出极简版、细节版、氛围版 3 套文案，点右上角即可一键复制发进对话框。</div>
+    </div>
+  </main>
+
+  <!-- ==================== 今天想穿什么？（一句话高定） ==================== -->
+  <main id="page-chat" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <button class="back-link" onclick="switchPage('home')">返回首页</button>
+      <div id="directTagLoading" class="loading-bar" style="display:none;"><span class="spinner"></span><span id="directLoadingText">正在调用标签...</span></div>
+    </div>
+
+    <div class="flow-steps">
+      <span class="flow-step-dot"><span class="flow-step-num">1</span>输入一句话</span><span>→</span>
+      <span class="flow-step-dot"><span class="flow-step-num">2</span>自动调用9类标签</span><span>→</span>
+      <span class="flow-step-dot"><span class="flow-step-num">3</span>结合「我的人设」</span><span>→</span>
+      <span class="flow-step-dot"><span class="flow-step-num">4</span>直出穿搭复制</span>
+    </div>
+
+    <!-- 当前生效人设提示条 -->
+    <div class="dashed-card" onclick="switchPage('persona')" style="padding:12px 15px;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink);" id="chatPersonaTitle">当前调取人设：默认人设</div>
+        <div style="font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="chatPersonaDesc">点击可切换或修改你的身材外貌设定</div>
+      </div>
+      <span class="badge soft">切换人设</span>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">今天想穿什么？</div>
+      <div style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">告诉我你要去的场合、想要的色系或氛围。系统会先从九大标签库匹配标签，再结合你的人设直接生成穿搭描写。</div>
+      <textarea class="textarea" id="directPromptInput" style="min-height:125px;" placeholder="例如：我要出席一个晚宴，请为我搭配一套黑色系晚礼服。"></textarea>
+
+      <div style="margin-top:12px;margin-bottom:14px;">
+        <div style="font-size:11.5px;color:var(--ink-3);font-weight:600;margin-bottom:7px;">点一下试试灵感示例</div>
+        <div class="chip-wrap">
+          <button class="chip" onclick="fillDirectExample('我要出席一个豪门晚宴，请为我搭配一套黑色系丝绒高定晚礼服，矜贵冷艳')">晚宴·黑色丝绒高定礼服</button>
+          <button class="chip" onclick="fillDirectExample('雨夜去前任家里拿东西，穿得看似慵懒随意，其实带一点纯欲小心机')">雨夜见前任·慵懒纯欲小心机</button>
+          <button class="chip" onclick="fillDirectExample('修仙宗门大比现场，清冷孤傲的剑修大师姐，月白配天青色利落窄袖劲装')">修仙大比·清冷剑修劲装</button>
+          <button class="chip" onclick="fillDirectExample('十里洋场公馆家宴，墨绿色暗纹真丝旗袍配白狐毛披肩，海派名伶感')">民国公馆·墨绿旗袍配狐裘</button>
+          <button class="chip" onclick="fillDirectExample('哥特古堡晚宴，暗黑红黑配色的维多利亚束腰礼裙，神秘血族大小姐氛围')">西幻古堡·红黑哥特束腰裙</button>
+          <button class="chip" onclick="fillDirectExample('赛博霓虹街头夜行潜伏，全黑机能紧身作战服配战术护目镜与军靴')">赛博街头·全黑战术机能装</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" id="directGenerateBtn" onclick="runOneSentenceFlow(true)">一键调用标签并生成穿搭</button>
+        <button class="btn btn-soft btn-sm" id="directOnlyTagBtn" onclick="runOneSentenceFlow(false)">仅打标签进工坊</button>
+      </div>
+    </div>
+
+    <div class="card" id="promptHistoryCard" style="display:none;padding:15px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:13.5px;font-weight:700;">最近提过的穿搭需求</span>
+        <button class="btn btn-soft btn-xs" onclick="clearPromptHistory()">清空</button>
+      </div>
+      <div id="promptHistoryList"></div>
+    </div>
+  </main>
+
+  <!-- ==================== 自定穿搭（九大类随时代联动工坊） ==================== -->
+  <main id="page-workshop" class="page">
+    <!-- 顶部关联人设提示 -->
+    <div class="dashed-card" onclick="switchPage('persona')" style="padding:11px 15px;margin-bottom:10px;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink);" id="workshopPersonaBar">正在为「默认人设」搭配服装</div>
+        <div style="font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="workshopEraHint">当前时代：现代 · 下方分类已自动切换至对应时代词库</div>
+      </div>
+      <span class="badge terra">我的人设</span>
+    </div>
+
+    <div class="workshop-bar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-white btn-xs" onclick="randomizeAllUnlocked(false)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>重摇未锁定
+        </button>
+        <button class="btn btn-soft btn-xs" onclick="toggleExpandAll()">展开/收起</button>
+        <button class="btn btn-soft btn-xs" onclick="clearAllTags()">清空已选</button>
+      </div>
+      <span class="badge soft" id="totalTagCountBadge">已选 0 项</span>
+    </div>
+
+    <div id="workshopCategories"></div>
+
+    <div class="card" id="extraNoteCard" style="padding:15px 16px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px;">额外细节或穿衣避雷补充（选填）</div>
+      <textarea class="textarea" id="extraNotesInput" style="min-height:95px;" placeholder="可补充特定细节或避雷（例如：刚淋过雨衣角微湿、锁骨处有一枚红痣要露出来、不要太夸张的裙摆）" oninput="updateExtraNotes(this.value)"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="btn btn-primary btn-block" onclick="goGenerateOutfit()">确认标签，为我生成穿搭描写</button>
+    </div>
+  </main>
+
+  <!-- ==================== 穿搭生成结果页（三版本 + 一键复制） ==================== -->
+  <main id="page-studio" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <button class="back-link" onclick="switchPage('workshop')">返回改标签</button>
+      <div id="studioLoading" class="loading-bar" style="display:none;"><span class="spinner"></span><span id="studioLoadingText">正在为你搭配裁剪...</span></div>
+    </div>
+
+    <!-- 顶部已调用标签与人设折叠条 -->
+    <div class="tag-summary-strip" id="studioTagStrip"></div>
+
+    <!-- 标题、人称切换与重摇工具栏 -->
+    <div class="card" style="padding:14px 16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <input type="text" class="input" id="outfitTitleInput" placeholder="穿搭方案名称（可修改）" oninput="state.currentOutfit.title=this.value;persistDraft();" style="font-weight:700;padding:8px 12px;flex:1;min-width:0;">
+        <button class="btn btn-soft btn-xs" onclick="rerollAndRegenerate()" title="按当前时代重抽未锁定标签并立刻生成">换一套随机</button>
+        <button class="btn btn-sage btn-xs" onclick="saveCurrentToLibrary(false)">收入衣柜</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--ink-2);font-weight:600;">描写主语视角：</span>
+        <div class="mode-mini-switch">
+          <button class="mode-mini-btn" id="povFirstBtn" onclick="setPovMode('first')">第一人称「我」</button>
+          <button class="mode-mini-btn" id="povThirdBtn" onclick="setPovMode('third')">第三人称「她」</button>
+          <button class="mode-mini-btn" id="povNoneBtn" onclick="setPovMode('none')">纯外观白描</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版本 1：极简一句话版 -->
+    <div class="outfit-variant-card">
+      <div class="variant-head">
+        <div class="variant-title-wrap">
+          <span class="variant-title">极简一句话版</span>
+          <span class="badge soft">30–55字 · 顺手带过</span>
+        </div>
+        <button class="btn btn-primary btn-xs" onclick="copyVariant('short')">一键复制</button>
+      </div>
+      <textarea class="script-editor" id="editorShort" style="min-height:74px;" placeholder="一句话利落概括全身核心单品与色彩，最适合快节奏对话中顺手插入..." oninput="state.currentOutfit.shortText=this.value;persistDraft();"></textarea>
+    </div>
+
+    <!-- 版本 2：细节质感版 -->
+    <div class="outfit-variant-card">
+      <div class="variant-head">
+        <div class="variant-title-wrap">
+          <span class="variant-title">细节质感版</span>
+          <span class="badge terra">70–110字 · 剪裁与身段</span>
+        </div>
+        <button class="btn btn-primary btn-xs" onclick="copyVariant('detail')">一键复制</button>
+      </div>
+      <textarea class="script-editor" id="editorDetail" style="min-height:105px;" placeholder="聚焦面料肌理、剪裁线条与贴合你人设身材的1-2处精致细节，精准不啰嗦..." oninput="state.currentOutfit.detailText=this.value;persistDraft();"></textarea>
+    </div>
+
+    <!-- 版本 3：氛围动态版 -->
+    <div class="outfit-variant-card">
+      <div class="variant-head">
+        <div class="variant-title-wrap">
+          <span class="variant-title">氛围动态版</span>
+          <span class="badge sage">80–125字 · 气场白描</span>
+        </div>
+        <button class="btn btn-primary btn-xs" onclick="copyVariant('vibe')">一键复制</button>
+      </div>
+      <textarea class="script-editor" id="editorVibe" style="min-height:112px;" placeholder="融入衣料垂坠光影与微动态美感，烘托出场气场，纯写外观绝不推进剧情..." oninput="state.currentOutfit.vibeText=this.value;persistDraft();"></textarea>
+    </div>
+
+    <!-- 微调与导出面板 -->
+    <div class="card" style="padding:15px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12.5px;font-weight:700;color:var(--ink-2);">穿搭微调意见</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-soft btn-xs" onclick="generateOutfitDescriptions(false)">重新生成</button>
+          <button class="btn btn-primary btn-xs" onclick="generateOutfitDescriptions(true)">按意见微调</button>
+        </div>
+      </div>
+      <textarea class="textarea" id="outfitReviseInput" style="min-height:76px;" placeholder="例如：把高跟鞋换成平底芭蕾鞋，外加一条黑色羊绒披肩，字数再精简一点..."></textarea>
+
+      <div class="export-grid">
+        <button class="btn btn-soft btn-sm" onclick="copyAllVariants()">复制全部三版</button>
+        <button class="btn btn-soft btn-sm" onclick="exportOutfitTxt()">导出 TXT</button>
+        <button class="btn btn-terra btn-sm" onclick="exportOutfitDocx()">导出 DOCX</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 我的人设（多档案管理） ==================== -->
+  <main id="page-persona" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <button class="back-link" onclick="switchPage('home')">返回首页</button>
+      <span class="badge terra">自动融入每次穿搭生成</span>
+    </div>
+
+    <!-- 多人设导轨 -->
+    <div class="rail-scroll" id="personaRail"></div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <div style="font-size:15px;font-weight:700;">当前生效人设档案</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-soft btn-xs" onclick="clearCurrentPersona()">清空字段</button>
+          <button class="btn btn-terra btn-xs" id="deletePersonaBtn" onclick="deleteCurrentPersona()">删除此卡</button>
+        </div>
+      </div>
+
+      <div class="group-label" style="margin-top:4px;">人设卡名称 / 角色称呼</div>
+      <input type="text" class="input" id="pNameInput" placeholder="例如：现代豪门千金 / 清冷剑修师姐 / 日常自己" oninput="updatePersonaField('name', this.value)">
+
+      <div class="group-label">
+        <span>身高与体型轮廓</span>
+        <span style="font-size:11px;color:var(--ink-3);font-weight:400;">点下方词条可快速追加</span>
+      </div>
+      <input type="text" class="input" id="pBodyInput" placeholder="例如：168cm，高挑纤细，肩颈平直，腰细腿长，骨肉匀称" oninput="updatePersonaField('body', this.value)">
+      <div class="chip-wrap" style="margin-top:7px;" id="personaBodyChips"></div>
+
+      <div class="group-label">肤色、五官与骨相气质</div>
+      <input type="text" class="input" id="pFaceInput" placeholder="例如：冷白皮，清冷淡颜系，眼尾微挑，鼻梁高挺，自带疏离感" oninput="updatePersonaField('face', this.value)">
+      <div class="chip-wrap" style="margin-top:7px;" id="personaFaceChips"></div>
+
+      <div class="group-label">常驻发色发质与标志性特征（痣/疤痕/体温/常戴物）</div>
+      <input type="text" class="input" id="pFeatureInput" placeholder="例如：乌黑及腰长发，左锁骨下有一颗小紅痣，手腕常戴一只细玉镯" oninput="updatePersonaField('features', this.value)">
+      <div class="chip-wrap" style="margin-top:7px;" id="personaFeatureChips"></div>
+
+      <div class="group-label">个人穿衣偏好与固定避雷（选填）</div>
+      <textarea class="textarea" id="pStyleInput" style="min-height:80px;" placeholder="例如：偏爱垂坠感面料与收腰剪裁；避雷荧光色、过于繁琐的蝴蝶结" oninput="updatePersonaField('styleNote', this.value)"></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" onclick="savePersonaToast()">保存当前人设并设为生效</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 衣柜收藏夹 ==================== -->
+  <main id="page-library" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <span style="font-size:13px;color:var(--ink-2);font-weight:600;" id="libraryCountText">共 0 套收藏穿搭</span>
+      <button class="btn btn-white btn-xs" onclick="startRandomOutfit()">随机新穿搭</button>
+    </div>
+    <div id="libraryList"></div>
+  </main>
+
+  <!-- ==================== 接口与指令设置 ==================== -->
+  <main id="page-settings" class="page">
+    <div class="setting-group-label">接口</div>
+    <div class="card" style="padding:4px 16px;">
+      <div class="setting-row"><label>Base URL</label><input class="setting-inline-input" id="apiBaseUrl" placeholder="https://api.openai.com/v1" onchange="saveSettings()"></div>
+      <div class="setting-row">
+        <label>Key</label><input class="setting-inline-input" type="password" id="apiKey" placeholder="输入你的 API Key" onchange="saveSettings()">
+        <button class="mini-tool" onclick="toggleKeyVis()" style="width:26px;height:26px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="hint-note">Key 只保存在你浏览器的本地存储中，不会上传至任何第三方服务器。</div>
+
+    <div class="setting-group-label">模型</div>
+    <div class="card" style="padding:12px 16px;">
+      <div class="setting-row" style="padding-top:2px;"><label>当前模型</label><select class="select" id="apiModelSelect" onchange="onModelSelectChange(this.value)" style="width:auto;max-width:65%;padding:7px 10px;"></select></div>
+      <div style="margin-top:10px;"><button class="btn btn-soft btn-block" id="fetchModelsBtn" onclick="fetchModels()">自动获取模型</button></div>
+    </div>
+
+    <div class="setting-group-label">参数</div>
+    <div class="card" style="padding:6px 16px;">
+      <div class="slider-block"><div class="slider-head"><span>Temperature</span><span class="slider-val" id="tempVal">0.75</span></div><input type="range" id="apiTemp" min="0" max="2" step="0.05" value="0.75" oninput="updateParamDisplay()"></div>
+      <div class="slider-block"><div class="slider-head"><span>Top P</span><span class="slider-val" id="topPVal">0.90</span></div><input type="range" id="apiTopP" min="0.05" max="1" step="0.05" value="0.90" oninput="updateParamDisplay()"></div>
+      <div class="slider-block">
+        <div class="slider-head"><span>最大回复长度</span><span class="slider-val" id="maxTokVal">2048</span></div>
+        <input type="range" id="apiMaxTokens" min="512" max="8192" step="256" value="2048" oninput="updateParamDisplay()">
+      </div>
+      <div class="setting-row"><label>流式输出</label><label class="switch"><input type="checkbox" id="apiStream" checked onchange="saveSettings()"><span class="switch-slider"></span></label></div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="testConnBtn" onclick="testConnection()" style="margin-bottom:16px;">测试连接</button>
+
+    <div class="setting-group-label">穿搭描写生成指令（自定义文风与字数限制）</div>
+    <div class="cat-card" id="promptCardOutfit">
+      <div class="cat-head" onclick="toggleStaticAccordion('promptCardOutfit')">
+        <div class="cat-head-left">
+          <div class="cat-title">自定义穿搭输出规则与去套路要求</div>
+          <div class="cat-preview has-val" id="previewOutfitPrompt">已启用精炼三版本白描指令（不抢戏、不影响剧情）</div>
+        </div>
+        <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+      <div class="cat-body"><div class="cat-body-inner">
+        <textarea class="textarea" id="promptOutfitInput" style="min-height:220px;" oninput="saveCustomPrompts(false)"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="saveCustomPrompts(true)">保存指令</button>
+          <button class="btn btn-soft btn-sm" onclick="resetOutfitPrompt()">恢复默认</button>
+        </div>
+      </div></div>
+    </div>
+  </main>
+
+  <!-- ==================== 底部导航 ==================== -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home" onclick="switchPage('home')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="nav-text">首页</span>
+      </button>
+      <button class="nav-item" data-page="workshop" onclick="switchPage('workshop')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+        <span class="nav-text">自定</span>
+      </button>
+      <button class="nav-item" data-page="persona" onclick="switchPage('persona')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nav-text">人设</span>
+      </button>
+      <button class="nav-item" data-page="library" onclick="switchPage('library')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="nav-text">收藏</span>
+      </button>
+      <button class="nav-item" data-page="settings" onclick="switchPage('settings')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span class="nav-text">设置</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- 自定义标签弹窗 -->
+<div class="modal-mask" id="customTagModal">
+  <div class="modal-box">
+    <div class="modal-title">添加自定义穿搭标签</div>
+    <input type="text" class="input" id="customTagInput" placeholder="输入自定义词条，多个可用逗号隔开">
+    <div class="modal-actions">
+      <button class="btn btn-soft btn-sm" onclick="closeCustomTagModal()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmAddCustomTag()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<div class="progress-line"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   1. 默认生成指令与人设快捷词库
+   ========================================================================= */
+const DEFAULT_OUTFIT_PROMPT = `你是一位专精于角色扮演（RP）小说级外貌与穿搭描写的造型师。请根据用户选定的【穿搭标签】与【User人设档案】，直接输出三段不同侧重点的穿搭描写，方便用户直接复制粘贴进角色扮演对话框。
+
+必须严格遵守以下硬性规则：
+1、精准概括，字数克制，绝不拖泥带水：只描写服装剪裁、面料肌理、色彩搭配、鞋履妆发配饰，以及服装穿在User身上（结合其身高体型、肤色、标志性外貌特征）呈现出的视觉效果。
+2、绝对不影响剧情：严禁编写任何剧情对话、严禁代写对面角色或旁人的反应、严禁替用户推进故事或捏造心理活动。只写纯粹可直接嵌入对话的穿搭与外貌状态白描。
+3、拒绝廉价网文套话：禁止堆砌空洞的形容词，多用具体的材质（如哑光丝绒、重磅醋酸、织金暗纹、冷光金属）、领口腰线剪裁细节与光影质感来体现高级感。
+4、严格保持全身搭配符合所选【时代】背景，绝不出现跨时代穿帮单品。
+5、输出纯文本，严禁使用 Markdown 星号加粗或井号，严格按照下方三个分隔标记依次输出：
+
+===TITLE===
+（起一个4至10字简短好听的穿搭主题名，如：暗夜黑丝绒晚宴装 / 清冷月白剑修劲装）
+
+===SHORT===
+（极简一句话版，控制在 30 至 55 字之间。用流畅的一句话精准概括全身核心服装、配色与点睛配饰，适合快节奏对话顺手带过。）
+
+===DETAIL===
+（细节质感版，控制在 70 至 110 字之间。细致写出服装款式剪裁、面料垂坠或挺括质感、鞋履妆发与配饰细节，并自然贴合User的身段比例与肤色特征。）
+
+===VIBE===
+（氛围动态版，控制在 80 至 125 字之间。在穿搭细节基础上，融入微小的衣料物理动态或光影氛围，如裙摆随步伐摇曳、领口微露锁骨或袖口轻挽，烘托整体气场，但绝不写具体剧情事件。）`;
+
+const PERSONA_QUICK_CHIPS = {
+  body: ['165cm匀称修长', '168cm高挑骨感', '172cm超模比例', '158cm娇小纤细', '沙漏型曲线丰腴', '薄肌紧致线条', '肩平锁骨明显', '细腰长腿天鹅颈', '微丰满珠圆玉润', '清瘦病弱单薄感'],
+  face: ['冷白皮', '暖玉瓷白肌', '健康小麦肤色', '清冷淡颜系', '明艳浓颜大美人', '纯欲猫系五官', '无辜小鹿眼', '清冷瑞凤眼', '眉眼深邃立体', '温婉古典鹅蛋脸'],
+  features: ['乌黑及腰长发', '茶棕色微卷发', '锁骨处有一颗小痣', '眼尾有一颗泪痣', '手腕常戴细玉镯', '指节纤长白皙', '自带清冷冷香', '耳垂戴小巧珍珠', '肩头有淡色旧疤']
+};
+
+/* =========================================================================
+   2. 九大类完整穿搭词库（严格收录用户提供的全部标签，并绑定时代联动 eras）
+   eras 取值：'现代' | '古代' | '西幻' | '未来' | '其他'
+   ========================================================================= */
+const WARDROBE_CATEGORIES = [
+  {
+    key: 'era',
+    title: '1. 时代',
+    multi: false,
+    hint: '切换时代后，下方 2~9 类标签将自动联动切换对应时代词库',
+    groups: [
+      { id: 'era_main', name: '五大时代基底', tags: ['现代', '古代', '西幻', '未来', '其他'] },
+      { id: 'era_sub', name: '细分背景补充（可叠加或单选）', tags: ['现代都市', '豪门世家', '职场商战', '校园青春', '千禧复古', '九十年代港风', '架空古代', '宫廷权谋', '武侠江湖', '修仙仙侠', '市井种田', '山海志怪', '西幻魔法', '中世纪宫廷', '哥特暗黑', '维多利亚蒸汽朋克', '血族猎人', '暗黑童话', '赛博朋克', '星际帝国', '近未来仿生人', '末世废土', '丧尸天灾', '都市异能哨向', '民国十里洋场', '军阀混战', '新中式国风', '无限流副本', '规则怪谈', '快穿系统'] }
+    ]
+  },
+  {
+    key: 'occasion',
+    title: '2. 场合',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '已根据当前时代置顶对应场合（可多选或留空）',
+    groups: [
+      { id: 'occ_daily', name: '日常休闲', eras: ['现代', '其他'], tags: ['居家独处', '清晨刚醒', '深夜睡眠', '出街闲逛', '咖啡厅下午茶', '书店阅读', '看展逛美术馆', '超市采购', '公园散步', '撸猫遛狗', '朋友聚餐', '校园上课', '图书馆自习', '长途旅行', '机场赶机', '高铁出行'] },
+      { id: 'occ_date', name: '约会与情感互动', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['初次约会', '暧昧期夜游', '烛光晚餐', '电影院约会', '游乐园约会', '海边散步', '山顶看夜景', '同居日常', '见家长', '前任重逢', '修罗场对峙', '捉奸现场', '分手谈判', '雨夜借宿', '酒后微醺', '刻意偶遇'] },
+      { id: 'occ_work', name: '职场与正式商务', eras: ['现代'], tags: ['日常通勤', '高管会议', '商务谈判', '签约仪式', '行业峰会', '律所出庭', '医院坐诊', '学术答辩', '记者发布会', '面试求职', '晚间应酬', '出差考察', '政府机关办公'] },
+      { id: 'occ_party', name: '宴会与社交庆典', eras: ['现代', '西幻', '其他'], tags: ['豪门晚宴', '慈善拍卖会', '红毯走秀', '庆功酒会', '私人游艇派对', '假面舞会', '名媛茶话会', '婚礼现场', '订婚宴', '生日派对', '品牌大秀', '跨年晚会', '地下俱乐部', '酒吧夜店', '赌场风云'] },
+      { id: 'occ_sport', name: '运动与户外度假', eras: ['现代'], tags: ['健身房撸铁', '瑜伽普拉提', '晨跑夜跑', '海岛度假', '沙滩日光浴', '游艇出海', '私汤温泉', '泳池派对', '滑雪场', '马术俱乐部', '高尔夫球场', '网球场', '露营野餐', '机车兜风', '赛车场'] },
+      { id: 'occ_ancient', name: '古风与民国情境', eras: ['古代', '其他'], tags: ['宫廷夜宴', '朝堂面圣', '后宫请安', '游园赏花', '上元灯会', '画舫游湖', '青楼听曲', '江湖走镖', '武林大会', '宗门大比', '秘境历练', '闭关清修', '渡劫飞升', '祭祀大典', '大婚拜堂', '微服私访', '十里洋场百乐门', '公馆家宴', '戏院听戏', '码头送别'] },
+      { id: 'occ_fantasy', name: '西幻、科幻与特殊行动', eras: ['西幻', '未来', '其他'], tags: ['皇室加冕礼', '哥特古堡晚宴', '魔法学院授课', '审判庭受审', '地下黑市交易', '夜行潜伏', '特工刺杀', '废土拾荒', '丧尸突围', '无限流副本开局', '规则怪谈现场', '赛博霓虹街头', '星际舰桥指挥', '实验室研究', '战损逃亡', '密室被困', '葬礼吊唁'] }
+    ]
+  },
+  {
+    key: 'style',
+    title: '3. 风格',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '决定整体穿搭气场与风格基调',
+    groups: [
+      { id: 'sty_noble', name: '高级贵气与名媛', eras: ['现代', '西幻', '其他'], tags: ['老钱静奢风', '豪门千金风', '小香名媛风', '高定红毯风', '复古赫本风', '法式优雅', '英伦贵族', '财阀大女主', '优雅知性', '矜贵疏离', '松弛贵气', '复古摩登'] },
+      { id: 'sty_cool', name: '清冷、智性与极简', eras: ['现代', '古代', '未来', '其他'], tags: ['清冷孤傲', '禁欲系', '高智感智性恋', '性冷淡极简风', '高岭之花', '疏离文艺', '松弛慵懒风', '知识分子风', '书卷气', '高冷御姐', '清透氧气感', '禅意新中式'] },
+      { id: 'sty_allure', name: '纯欲、女人味与钓系', eras: ['现代', '其他'], tags: ['纯欲天花板', '钓系美人', '微醺斩男风', '人间水蜜桃', '法式茶歇风', '娇媚慵懒', '性感尤物', '港风明艳', '复古女伶', '温婉人妻感', '柔美女神范', '危险迷人', '蛇蝎美人'] },
+      { id: 'sty_sweet', name: '甜美、少女与日常', eras: ['现代', '西幻'], tags: ['清纯初恋风', '乖巧小白花', '白月光感', '芭蕾少女风', '甜美软妹', '日系森系', '韩系温柔', '邻家妹妹', '学院风', '元气多巴胺', '奶油甜心', '娇俏作精感', '洛丽塔甜美'] },
+      { id: 'sty_street', name: '酷飒、街头与中性', eras: ['现代', '未来'], tags: ['甜酷辣妹', '美式复古辣妹', '千禧Y2K', '街头潮酷', '高街暗黑', '机车酷飒', '工装废土', '飒爽大女人', '雅痞中性风', '少年感盐系', '痞帅不羁', '知识分子雅痞', '男友风宽松', '运动活力风'] },
+      { id: 'sty_ancient', name: '古风、民国与东方美学', eras: ['古代', '其他'], tags: ['清冷仙气', '世家贵女', '宫廷华贵', '江湖侠气', '利落女侠', '病弱破碎美人', '妖冶魅惑', '异域舞姬', '温婉大家闺秀', '清雅书生感', '中式鬼魅诡艳', '禅意道骨', '民国大小姐', '海派旗袍名伶', '清冷留洋女学生', '新中式国风'] },
+      { id: 'sty_fantasy', name: '西幻、哥特与未来科幻', eras: ['西幻', '未来', '其他'], tags: ['暗黑哥特风', '中世纪宫廷', '吸血鬼贵族', '神圣圣洁感', '修女禁欲感', '维多利亚复古', '蒸汽朋克', '暗黑童话', '赛博朋克机能', '未来科技冷感', '废土末日战损', '战术特工风', '克苏鲁神秘感'] }
+    ]
+  },
+  {
+    key: 'color',
+    title: '4. 色系',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '挑选服装主色调与色彩氛围',
+    groups: [
+      { id: 'col_bw', name: '经典黑白灰', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['纯粹全黑', '暗夜鸦黑', '珍珠白', '象牙奶白', '冷调纯白', '月光银白', '高级灰', '炭灰', '雾霾灰', '深浅灰调', '经典黑白撞色', '水墨黑白'] },
+      { id: 'col_red', name: '红色与暖粉系', eras: ['现代', '古代', '西幻', '其他'], tags: ['正宫正红', '复古酒红', '勃艮第红', '车厘子红', '朱砂红', '绯红', '玫瑰暗红', '海棠粉', '烟灰粉', '干枯玫瑰粉', '裸粉', '蜜桃粉', '樱花粉', '珊瑚橘粉', '藕荷色'] },
+      { id: 'col_earth', name: '大地与复古暖调', eras: ['现代', '西幻', '其他'], tags: ['焦糖棕', '驼色', '燕麦奶咖', '摩卡深棕', '拿铁色', '美拉德色系', '琥珀流光', '复古姜黄', '暖杏色', '沙色', '栗子棕', '琥珀橘', '落日橘金'] },
+      { id: 'col_blue', name: '蓝色与冷调水色', eras: ['现代', '古代', '未来'], tags: ['雾霾蓝', '克莱因蓝', '午夜深蓝', '藏青色', '冰川蓝', '天青色', '孔雀蓝', '宝石蓝', '莫兰迪蓝', '牛仔丹宁蓝', '灰蓝冷调'] },
+      { id: 'col_green', name: '绿色与自然森系', eras: ['现代', '古代', '西幻', '其他'], tags: ['祖母绿', '复古墨绿', '竹青色', '牛油果绿', '豆绿', '薄荷绿', '橄榄绿', '苔藓绿', '翡翠绿', '松石绿', '茶绿'] },
+      { id: 'col_purple', name: '紫色与神秘暗调', eras: ['现代', '古代', '西幻', '未来'], tags: ['香芋紫', '莫兰迪紫', '暗夜紫罗兰', '梅子酱紫', '葡萄紫', '烟熏紫', '月影银紫'] },
+      { id: 'col_gold', name: '金色、金属与流光色', eras: ['现代', '西幻', '未来', '其他'], tags: ['香槟金', '流光银', '黑金奢华', '白金圣洁', '玫瑰金', '古铜金', '流沙金', '镭射幻彩', '霓虹电光色', '液态金属色'] },
+      { id: 'col_vibe', name: '整体色彩氛围', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['低饱和莫兰迪', '高饱和多巴胺', '极简同色系渐变', '冷暖强撞色', '暗黑哥特配红', '黑金威严', '红黑危险', '古风淡雅水墨', '敦煌重彩', '赛博霓虹撞色', '废土灰褐旧化'] }
+    ]
+  },
+  {
+    key: 'garment',
+    title: '5. 款式',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '已根据当前时代置顶对应服装单品（可多选组合上下装与外套）',
+    groups: [
+      { id: 'gar_dress', name: '连衣裙与日常裙装', eras: ['现代'], tags: ['吊带长裙', '法式茶歇裙', '高腰A字裙', '修身包臀裙', '针织连衣裙', '衬衫连衣裙', '醋酸缎面裙', '碎花连衣裙', '百褶短裙', '鱼尾半身裙', '伞裙', '牛仔半身裙', '蕾丝半透长裙', '露背挂脖裙', '一字肩连衣裙', '泡泡袖公主裙'] },
+      { id: 'gar_gown', name: '晚宴礼服与高定', eras: ['现代', '西幻', '其他'], tags: ['抹胸拖尾晚礼服', '深V露背鱼尾裙', '丝绒高开叉礼裙', '重工亮片流苏礼裙', '斜肩不规则礼服', '立体花朵蓬蓬礼裙', '斗篷式女王礼服', '极简缎面滑裙', '宫廷束腰大摆裙', '黑天鹅羽毛礼裙', '真空西装礼服套装'] },
+      { id: 'gar_top', name: '现代上装', eras: ['现代'], tags: ['真丝垂感衬衫', '修身打底针织衫', '高领毛衣', '露肩慵懒毛衣', '法式方领短上衣', '蕾丝内搭', '吊带背心', '抹胸裹胸', '紧身辣妹短T', '廓形男友风衬衫', '露腰卫衣', '新中式盘扣上衣'] },
+      { id: 'gar_coat', name: '外套与大衣', eras: ['现代', '其他'], tags: ['廓形西装外套', '收腰小香风外套', '双排扣长款风衣', '羊绒长款大衣', '机车皮夹克', '复古牛仔外套', '老钱风针织开衫', '皮草大衣', '丝绒西装', '短款羽绒服', '冲锋衣', '斗篷披风'] },
+      { id: 'gar_pants', name: '裤装与连体装', eras: ['现代', '未来'], tags: ['高腰垂感阔腿裤', '修身西装烟管裤', '微喇牛仔裤', '高腰直筒牛仔裤', '工装多袋裤', '紧身皮裤', '鲨鱼裤瑜伽裤', '高腰西装短裤', '辣妹热裤', '干练连体裤', '背带裤'] },
+      { id: 'gar_home', name: '居家、泳装与内搭', eras: ['现代', '其他'], tags: ['真丝吊带睡裙', '慵懒男友风白衬衫', '蕾丝真丝睡袍', '软糯毛绒家居服', '保守两件套睡衣', '连体露背泳衣', '分体比基尼', '温泉浴袍', '运动内衣套装'] },
+      { id: 'gar_republic', name: '民国与新中式', eras: ['其他', '现代', '古代'], tags: ['高开叉丝绒旗袍', '改良蕾丝短旗袍', '真丝提花旗袍', '旗袍配狐毛披肩', '民国女学生袄裙', '新中式国风西装', '宋锦马甲配长裙', '斜襟禅意茶服'] },
+      { id: 'gar_ancient', name: '古风与仙侠汉服', eras: ['古代'], tags: ['齐胸襦裙', '交领襦裙', '广袖流仙裙', '魏晋风大袖衫', '宋制旋裙配长衫', '明制织金马面裙', '圆领袍', '窄袖利落劲装', '飞鱼服', '夜行刺客紧身衣', '异域露腰舞姬服', '素纱披帛仙衣', '大婚凤冠霞帔', '狐裘鹤氅', '宽袖道袍'] },
+      { id: 'gar_fantasy', name: '西幻、哥特与科幻机能', eras: ['西幻', '未来', '其他'], tags: ['维多利亚鲸骨束腰裙', '哥特暗黑洛丽塔', '中世纪宫廷礼服裙', '修女禁欲长袍', '皇室骑士军礼服', '魔法师斗篷长袍', '战术紧身作战服', '机能束带工装', '赛博发光短夹克', '废土破损斗篷', '星际笔挺军装', '外骨骼机械战衣'] }
+    ]
+  },
+  {
+    key: 'shoes',
+    title: '6. 鞋履',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '已根据当前时代置顶对应鞋款',
+    groups: [
+      { id: 'sho_heel', name: '高跟鞋与晚宴女鞋', eras: ['现代', '其他'], tags: ['细高跟尖头单鞋', '红底细高跟', '一字带细跟凉鞋', '水钻仙女风高跟鞋', '绑带芭蕾风高跟鞋', '缎面珍珠婚鞋', '防水台超高跟', '猫跟小皮鞋', '露跟穆勒高跟鞋', '丝绒玛丽珍高跟鞋', '漆皮尖头高跟', '透明水晶跟凉鞋'] },
+      { id: 'sho_boot', name: '靴子与酷飒鞋款', eras: ['现代', '西幻', '未来', '其他'], tags: ['八孔马丁靴', '过膝弹力长靴', '骑士高筒靴', '切尔西短靴', '尖头细跟踝靴', '西部牛仔靴', '厚底机车靴', '绑带战术军靴', '废土旧化作战靴', '赛博发光机能靴', '毛绒雪地靴'] },
+      { id: 'sho_flat', name: '日常平底与休闲鞋', eras: ['现代'], tags: ['法式芭蕾平底鞋', '复古玛丽珍单鞋', '英伦乐福鞋', '牛津小皮鞋', '方头奶奶鞋', '复古德训鞋', '老爹运动鞋', '高帮帆布鞋', '小白鞋', '专业跑鞋', '毛绒豆豆鞋'] },
+      { id: 'sho_sandal', name: '凉鞋、拖鞋与居家', eras: ['现代', '其他'], tags: ['罗马绑带凉鞋', '法式方头凉拖', '厚底沙滩人字拖', '草编坡跟度假鞋', '软底毛绒居家拖鞋', '真丝室内拖鞋', '木屐'] },
+      { id: 'sho_special', name: '古风、民国与西幻特殊鞋履', eras: ['古代', '西幻', '其他'], tags: ['缎面刺绣翘头履', '珍珠流苏绣花鞋', '皂靴', '侠客利落短靴', '窄口快靴', '绑腿战靴', '民国小牛皮搭扣高跟鞋', '维多利亚系带复古皮靴', '哥特厚底十字架靴', '宫廷丝缎舞鞋', '异域脚铃赤足', '赤足不穿鞋'] }
+    ]
+  },
+  {
+    key: 'hair',
+    title: '7. 发型',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '可组合主发型与刘海碎发细节',
+    groups: [
+      { id: 'hai_long', name: '长发披肩与卷发', eras: ['现代', '西幻', '未来', '其他'], tags: ['黑长直披肩', '法式慵懒大波浪', '港风复古蓬松卷', '水波纹长卷发', '羊毛卷', '木马卷', '微湿感披发', '及腰长发', '层次感碎长发', '中分御姐长直发', '侧分大波浪'] },
+      { id: 'hai_updo', name: '盘发与挽发', eras: ['现代', '古代', '西幻', '其他'], tags: ['清冷低发髻', '随性鲨鱼夹盘发', '法式优雅丸子头', '高颅顶花苞头', '复古赫本盘发', '木簪慵懒挽发', '松散低盘发', '端庄宴会盘发', '丝带编发盘头', '凌乱美感碎发盘头'] },
+      { id: 'hai_tail', name: '马尾与辫发', eras: ['现代', '未来', '其他'], tags: ['利落高马尾', '慵懒低马尾', '泡泡辫马尾', '双马尾', '麻花双辫', '侧边鱼骨辫', '新中式侧编发', '拳击辫', '脏辫', '公主半扎发', '半扎高马尾', '丝巾混编长辫'] },
+      { id: 'hai_short', name: '短发与中长发', eras: ['现代', '未来'], tags: ['清冷一刀切短发', '初恋感波波头', '锁骨发', '日系少年感超短发', '港风微卷短发', '狼尾鲻鱼头', '齐肩内扣中长发', '法式刘海短卷发', '干练背头短发'] },
+      { id: 'hai_bangs', name: '刘海与面部碎发细节', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['八字空气刘海', '法式慵懒刘海', '漫画齐刘海', '龙须碎发', '胎毛刘海', '无刘海大光明', '湿发贴面感', '姬发式公主切', '斜分遮眼刘海'] },
+      { id: 'hai_special', name: '古风、民国与西幻特殊发式', eras: ['古代', '西幻', '未来', '其他'], tags: ['飞天流云髻', '垂挂双螺髻', '随云髻', '堕马髻', '凌虚髻', '灵动双环髻', '高束侠女剑客马尾', '半披发配发冠', '道家清冷木簪束发', '异域多辫金铃发', '民国手推波纹盘发', '民国女学生双麻花辫', '维多利亚宫廷卷发', '精灵长编发', '哥特双马尾', '赛博挑染双色发'] }
+    ]
+  },
+  {
+    key: 'makeup',
+    title: '8. 妆容',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '点染面部气色与氛围妆感',
+    groups: [
+      { id: 'mak_daily', name: '日常与清透伪素颜', eras: ['现代', '古代', '其他'], tags: ['清透伪素颜', '白开水清冷妆', '早八通勤淡妆', '奶油肌裸妆', '氧气透明感妆', '原生感野生眉淡妆', '极简智性淡妆', '完全素颜不施粉黛'] },
+      { id: 'mak_sweet', name: '甜美、纯欲与微醺', eras: ['现代', '其他'], tags: ['纯欲微醺妆', '蜜桃果汁甜妹妆', '无辜小鹿眼妆', '碎钻泪痣哭泣妆', '兔系红眼眶楚楚可怜妆', '初恋粉嫩桃花妆', '芭蕾千金妆', '韩系水光女团妆', '日系宿醉腮红妆'] },
+      { id: 'mak_glam', name: '明艳、贵气与大女主', eras: ['现代', '西幻', '其他'], tags: ['港风明艳复古红唇妆', '豪门千金贵气妆', '高定红毯女王妆', '财阀千金冷艳妆', '哑光高级大地色妆', '复古名伶丝绒妆', '法式慵懒红唇妆', '老钱风骨相妆'] },
+      { id: 'mak_fragile', name: '清冷、破碎与特殊氛围', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['清冷破碎感病弱妆', '厌世冷感高级妆', '清冷狐系上挑眼妆', '清冷仙气冰雪妆', '苍白无血色病容', '雨后微湿脱妆感', '战损带血痕妆容'] },
+      { id: 'mak_dark', name: '酷飒、欧美与暗黑', eras: ['现代', '西幻', '未来'], tags: ['轻欧美混血截断妆', '美式复古辣妹妆', '甜酷烟熏猫眼妆', '哥特暗黑冷白皮黑唇妆', '吸血鬼病态苍白红唇妆', '摇滚朋克重金属烟熏妆', '蛇蝎美人凌厉挑眉妆', '亚裔辣妹轻泰妆'] },
+      { id: 'mak_special', name: '古风、民国与未来科幻', eras: ['古代', '西幻', '未来', '其他'], tags: ['盛唐花钿点绛唇', '清雅水墨远山眉', '仙侠额间朱砂神女妆', '妖冶魅惑眼尾描红妆', '民国柳叶细眉复古红唇', '异域金粉面纱妆', '西幻精灵碎钻流光妆', '赛博霓虹荧光眼线妆', '机械仿生裂纹关节妆'] }
+    ]
+  },
+  {
+    key: 'accessory',
+    title: '9. 配饰',
+    multi: true,
+    linkedToEra: true,
+    previewByGroup: true,
+    hint: '挑选点睛首饰、眼镜、包袋与手持物',
+    groups: [
+      { id: 'acc_ear', name: '耳饰', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['温润珍珠耳钉', '长款流苏耳坠', '冷光极简耳圈', '满钻奢华耳环', '复古祖母绿耳坠', '不对称几何耳饰', '暗黑十字架耳扣', '古风白玉耳珰', '骨传导机能耳挂'] },
+      { id: 'acc_neck', name: '颈饰与锁骨细节', eras: ['现代', '古代', '西幻', '其他'], tags: ['极细碎钻锁骨链', '复古珍珠项链', '高定钻石颈链', '黑色丝绒颈环', '蕾丝项圈', '皮革金属扣项圈', '古董怀表长链', '翡翠玉坠红绳', '长命百岁银锁', '领带', '丝巾系颈', '真丝蝴蝶结飘带'] },
+      { id: 'acc_wrist', name: '手腕、手指与足部配饰', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['机械钢带腕表', '复古小方表', '极简细金手镯', '叮当翡翠玉镯', '珍珠手链', '红色转运绳', '素圈尾戒', '鸽子蛋钻戒', '暗黑骨节戒', '蕾丝半指手套', '丝绒歌剧长手套', '战术防滑半指手套', '珍珠脚链', '异域赤足金铃'] },
+      { id: 'acc_head', name: '眼镜、面部与头饰', eras: ['现代', '西幻', '未来', '其他'], tags: ['金丝边平光眼镜', '银框斯文无框眼镜', '黑框知识分子眼镜', '复古玳瑁墨镜', '单边链条眼镜', '蕾丝半遮面纱', '威尼斯舞会假面', '古风白纱帷帽', '轻薄真丝面纱', '黑色蕾丝眼罩', '战术护目镜', '法式贝雷帽', '宽檐赫本礼帽', '丝绒发箍', '大号珍珠抓夹', '蝴蝶结发带', '水钻皇冠冠冕'] },
+      { id: 'acc_ancient', name: '古风、民国与西幻专属配饰', eras: ['古代', '西幻', '其他'], tags: ['白玉发簪', '金步摇', '点翠凤钗', '抹额', '禁步玉佩', '刺绣香囊', '流苏宫绦', '腰间酒葫芦', '毛领披帛', '民国珍珠披肩', '毛绒手笼', '羽毛折扇', '雕花团扇', '烫金烟嘴', '荆棘王冠', '魔法水晶吊坠'] },
+      { id: 'acc_bag', name: '包袋、腰部与手持道具', eras: ['现代', '古代', '西幻', '未来', '其他'], tags: ['菱格链条小包', '高定手拿晚宴包', '极简托特公文包', '复古腋下包', '做旧帆布包', '束腰宽腰封', '金属细腰链', '战术大腿绑带', '黑金长柄雨伞', '苏绣油纸伞', '羊绒披肩', '羊绒围巾', '复古无线耳机', '手持高脚香槟杯', '随身长剑佩刀', '复古手杖'] }
+    ]
+  }
+];
+
+/* =========================================================================
+   3. 本地存储与全局状态
+   ========================================================================= */
+const STORAGE_KEYS = {
+  settings: 'user_wardrobe_api_settings_v1',
+  prompts: 'user_wardrobe_prompts_v1',
+  personas: 'user_wardrobe_personas_v1',
+  draft: 'user_wardrobe_draft_v1',
+  library: 'user_wardrobe_library_v1',
+  promptHistory: 'user_wardrobe_prompt_history_v1'
+};
+
+function createDefaultPersona(index = 1) {
+  return {
+    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name: index === 1 ? '默认人设' : '人设 ' + index,
+    body: '167cm，身段修长匀称，肩平腰细，锁骨线条清晰',
+    face: '冷白皮，眉眼清丽立体，自带三分疏离感',
+    features: '乌黑柔顺长发，锁骨下有一点浅色小痣',
+    styleNote: ''
+  };
+}
+
+function createEmptyOutfitDraft() {
+  return {
+    id: 'outfit_' + Date.now(),
+    title: '',
+    pov: 'first', // 'first' | 'third' | 'none'
+    tags: {
+      era: ['现代'],
+      occasion: [],
+      style: [],
+      color: [],
+      garment: [],
+      shoes: [],
+      hair: [],
+      makeup: [],
+      accessory: []
+    },
+    locks: {},
+    extraNotes: '',
+    shortText: '',
+    detailText: '',
+    vibeText: '',
+    lastTagHash: ''
+  };
+}
+
+const state = {
+  page: 'home',
+  allExpanded: false,
+  tagStripOpen: false,
+  openCats: { era: true, occasion: true, style: true, color: true, garment: true },
+  activeSubTabs: {},
+  customModalTarget: null,
+  settings: { baseUrl: '', apiKey: '', model: '', models: [], temperature: 0.75, topP: 0.90, maxTokens: 2048, stream: true, connStatus: 'idle' },
+  prompts: { outfit: DEFAULT_OUTFIT_PROMPT },
+  personas: [createDefaultPersona(1)],
+  activePersonaId: '',
+  currentOutfit: createEmptyOutfitDraft(),
+  library: [],
+  promptHistory: []
+};
+
+function loadAllStorage() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || 'null'); if (s) state.settings = { ...state.settings, ...s }; } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.prompts) || 'null'); if (p && p.outfit) state.prompts = { ...state.prompts, ...p }; } catch (e) {}
+  try {
+    const ps = JSON.parse(localStorage.getItem(STORAGE_KEYS.personas) || 'null');
+    if (ps && Array.isArray(ps.list) && ps.list.length) {
+      state.personas = ps.list;
+      state.activePersonaId = ps.activeId || ps.list[0].id;
+    } else {
+      state.activePersonaId = state.personas[0].id;
+    }
+  } catch (e) { state.activePersonaId = state.personas[0].id; }
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEYS.draft) || 'null');
+    if (d && d.tags) state.currentOutfit = { ...createEmptyOutfitDraft(), ...d, tags: { ...createEmptyOutfitDraft().tags, ...d.tags } };
+  } catch (e) {}
+  try { const lib = JSON.parse(localStorage.getItem(STORAGE_KEYS.library) || '[]'); if (Array.isArray(lib)) state.library = lib; } catch (e) {}
+  try { const ph = JSON.parse(localStorage.getItem(STORAGE_KEYS.promptHistory) || '[]'); if (Array.isArray(ph)) state.promptHistory = ph; } catch (e) {}
+}
+
+function persistPersonas() {
+  try { localStorage.setItem(STORAGE_KEYS.personas, JSON.stringify({ activeId: state.activePersonaId, list: state.personas })); } catch (e) {}
+  updatePersonaBanners();
+}
+function persistDraft() {
+  try { localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(state.currentOutfit)); } catch (e) {}
+  updateDraftSummary();
+}
+function persistLibrary() {
+  try { localStorage.setItem(STORAGE_KEYS.library, JSON.stringify(state.library)); } catch (e) { showToast('本地存储空间已满，请清理部分旧穿搭'); }
+}
+function persistPromptHistory() {
+  try { localStorage.setItem(STORAGE_KEYS.promptHistory, JSON.stringify(state.promptHistory)); } catch (e) {}
+}
+
+function getActivePersona() {
+  return state.personas.find(p => p.id === state.activePersonaId) || state.personas[0];
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* =========================================================================
+   4. 页面路由与时代联动逻辑
+   ========================================================================= */
+const PAGE_TITLES = {
+  home: 'User的衣柜',
+  chat: '今天想穿什么？',
+  workshop: '自定穿搭工坊',
+  studio: '穿搭描写生成室',
+  persona: '我的人设档案',
+  library: '我的衣柜收藏夹',
+  settings: '接口与指令设置'
+};
+
+function switchPage(pageName) {
+  state.page = pageName;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + pageName);
+  if (target) target.classList.add('active');
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[pageName] || 'User的衣柜';
+
+  const navPage = (pageName === 'chat' || pageName === 'studio') ? 'workshop' : pageName;
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.page === navPage));
+
+  updatePersonaBanners();
+  if (pageName === 'home') renderHome();
+  if (pageName === 'chat') renderDirectPromptPage();
+  if (pageName === 'workshop') renderWorkshop();
+  if (pageName === 'studio') renderStudio();
+  if (pageName === 'persona') renderPersonaPage();
+  if (pageName === 'library') renderLibrary();
+  if (pageName === 'settings') renderSettings();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* 解析当前选中的时代基底（现代/古代/西幻/未来/其他） */
+function detectActiveEraBase() {
+  const selectedEras = state.currentOutfit.tags.era || [];
+  for (const tag of selectedEras) {
+    if (['现代', '现代都市', '豪门世家', '职场商战', '校园青春', '千禧复古', '九十年代港风'].includes(tag)) return '现代';
+    if (['古代', '架空古代', '宫廷权谋', '武侠江湖', '修仙仙侠', '市井种田', '山海志怪'].includes(tag)) return '古代';
+    if (['西幻', '西幻魔法', '中世纪宫廷', '哥特暗黑', '维多利亚蒸汽朋克', '血族猎人', '暗黑童话'].includes(tag)) return '西幻';
+    if (['未来', '赛博朋克', '星际帝国', '近未来仿生人', '末世废土', '丧尸天灾', '都市异能哨向'].includes(tag)) return '未来';
+    if (['其他', '民国十里洋场', '军阀混战', '新中式国风', '无限流副本', '规则怪谈', '快穿系统'].includes(tag)) return '其他';
+  }
+  return '现代';
+}
+
+function updatePersonaBanners() {
+  const p = getActivePersona();
+  if (!p) return;
+  const summaryParts = [p.body, p.face, p.features].map(s => (s || '').trim()).filter(Boolean);
+  const summaryText = summaryParts.length ? summaryParts.join(' · ') : '尚未填写具体身材外貌，点击进入补充';
+
+  const badge = document.getElementById('homePersonaBadge');
+  const homeSum = document.getElementById('homePersonaSummary');
+  if (badge) badge.textContent = p.name || '当前生效';
+  if (homeSum) homeSum.textContent = summaryText;
+
+  const chatTitle = document.getElementById('chatPersonaTitle');
+  const chatDesc = document.getElementById('chatPersonaDesc');
+  if (chatTitle) chatTitle.textContent = `当前调取人设：${p.name}`;
+  if (chatDesc) chatDesc.textContent = summaryText;
+
+  const wsBar = document.getElementById('workshopPersonaBar');
+  const wsEra = document.getElementById('workshopEraHint');
+  const eraBase = detectActiveEraBase();
+  if (wsBar) wsBar.textContent = `正在为「${p.name}」量身搭配（${summaryText.slice(0, 26)}${summaryText.length > 26 ? '...' : ''}）`;
+  if (wsEra) wsEra.textContent = `当前时代基底：${eraBase} · 场合/风格/款式/鞋履/妆发已联动置顶`;
+}
+
+function countAllSelectedTags() {
+  return Object.values(state.currentOutfit.tags).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+}
+
+function updateDraftSummary() {
+  const t = state.currentOutfit.tags;
+  const total = countAllSelectedTags();
+  const el = document.getElementById('draftSummaryText');
+  if (!el) return;
+  if (total === 0) {
+    el.textContent = '尚未选择标签，点击直接进入穿搭工坊';
+    return;
+  }
+  const preview = [
+    ...(t.era || []),
+    ...(t.occasion || []).slice(0, 1),
+    ...(t.style || []).slice(0, 1),
+    ...(t.color || []).slice(0, 1),
+    ...(t.garment || []).slice(0, 1)
+  ].filter(Boolean).join(' · ');
+  el.textContent = `${preview || '自定义穿搭'} · 已选 ${total} 个标签`;
+}
+
+function openCurrentDraft() {
+  const hasOutput = (state.currentOutfit.shortText || state.currentOutfit.detailText || state.currentOutfit.vibeText || '').trim();
+  if (hasOutput) switchPage('studio');
+  else switchPage('workshop');
+}
+
+function renderHome() {
+  updateDraftSummary();
+  updatePersonaBanners();
+  const wrap = document.getElementById('homeRecentList');
+  if (!state.library.length) {
+    wrap.innerHTML = `<div style="font-size:12.5px;color:var(--ink-3);padding:8px 0;">衣柜里还没有收藏过穿搭，去试试上面的一句话或随机穿搭吧。</div>`;
+    return;
+  }
+  wrap.innerHTML = state.library.slice(0, 3).map(item => `
+    <div onclick="loadFromLibrary('${item.id}')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--surface-soft);cursor:pointer;">
+      <div style="min-width:0;flex:1;padding-right:10px;">
+        <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || '未命名穿搭')}</div>
+        <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.snippet || '')}</div>
+      </div>
+      <span class="badge terra">${escapeHtml(item.era || '现代')}</span>
+    </div>`).join('');
+}
+
+/* =========================================================================
+   5. 今天想穿什么？（先调用9大类标签 → 再结合人设卡生成穿搭）
+   ========================================================================= */
+function renderDirectPromptPage() {
+  updatePersonaBanners();
+  const card = document.getElementById('promptHistoryCard'), list = document.getElementById('promptHistoryList');
+  if (!state.promptHistory.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  list.innerHTML = state.promptHistory.map((item, idx) => `
+    <div class="prompt-history-item" onclick="fillDirectExampleFromHistory(${idx})">
+      <div class="prompt-history-text">${escapeHtml(item)}</div>
+      <span class="badge soft">填入</span>
+    </div>`).join('');
+}
+function fillDirectExample(text) { const el = document.getElementById('directPromptInput'); el.value = text; el.focus(); }
+function fillDirectExampleFromHistory(idx) { if (state.promptHistory[idx]) fillDirectExample(state.promptHistory[idx]); }
+function clearPromptHistory() { state.promptHistory = []; persistPromptHistory(); renderDirectPromptPage(); showToast('已清空需求记录'); }
+function cleanTagArray(arr) { return Array.isArray(arr) ? Array.from(new Set(arr.map(s => String(s).trim()).filter(Boolean))) : []; }
+
+async function runOneSentenceFlow(autoGenerateOutfit = true) {
+  const text = document.getElementById('directPromptInput').value.trim();
+  if (!text) return showToast('先写一句你今天想穿什么或要去什么场合吧');
+  if (!ensureApiReady()) return;
+
+  state.promptHistory = [text, ...state.promptHistory.filter(x => x !== text)].slice(0, 8);
+  persistPromptHistory();
+  renderDirectPromptPage();
+
+  const btnMain = document.getElementById('directGenerateBtn');
+  const btnSub = document.getElementById('directOnlyTagBtn');
+  const loading = document.getElementById('directTagLoading');
+  const loadingText = document.getElementById('directLoadingText');
+  btnMain.disabled = true; btnSub.disabled = true;
+  loading.style.display = 'inline-flex';
+  loadingText.textContent = '第一步：正在从9大类词库调用标签...';
+  document.body.classList.add('busy');
+
+  const catalogText = WARDROBE_CATEGORIES.map(c => {
+    const allTags = c.tags || c.groups.flatMap(g => g.tags);
+    return `${c.key}(${c.title}): ${allTags.join('，')}`;
+  }).join('\n');
+
+  const personaSummary = buildPersonaPromptText();
+  const tagPrompt = `你是「User的衣柜」智能标签调用器。请根据用户的一句话穿搭需求，结合当前User人设，从下方9大类标签库中挑选最匹配的标签，输出严格合法的 JSON。
+规则：
+1、era（时代）必选 1 个主时代（现代/古代/西幻/未来/其他），可附带 1 个细分背景。
+2、occasion（场合）、style（风格）、color（色系）、garment（款式）、shoes（鞋履）、hair（发型）、makeup（妆容）、accessory（配饰）每类挑选 1 到 3 个最契合该时代与场合的词条，绝不能跨时代穿帮。
+3、优先使用词库原词；若用户提到了词库外的特定单品或细节，可作为简短词条直接放入对应分类，并把完整要求写入 extraNotes。
+
+9大类穿搭词库：
+${catalogText}
+
+当前User人设：
+${personaSummary}
+
+用户一句话需求：
+${text}
+
+只输出严格合法的 JSON：
+{"era":["现代"],"occasion":[],"style":[],"color":[],"garment":[],"shoes":[],"hair":[],"makeup":[],"accessory":[],"extraNotes":""}`;
+
+  try {
+    const raw = await callLLM([{ role: 'user', content: tagPrompt }], { streamOverride: false, temperature: 0.35 });
+    const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const a = cleaned.indexOf('{'), b = cleaned.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('未能解析出标签 JSON，请重试');
+    const parsed = JSON.parse(cleaned.slice(a, b + 1));
+
+    const nextDraft = createEmptyOutfitDraft();
+    Object.keys(nextDraft.tags).forEach(k => {
+      if (Array.isArray(parsed[k])) nextDraft.tags[k] = cleanTagArray(parsed[k]);
+    });
+    if (!nextDraft.tags.era.length) nextDraft.tags.era = ['现代'];
+    const aiExtra = (parsed.extraNotes || '').trim();
+    nextDraft.extraNotes = aiExtra ? (aiExtra.includes(text) ? aiExtra : `${text}（${aiExtra}）`) : text;
+
+    // 同步子分组默认激活项到识别出的时代
+    state.currentOutfit = nextDraft;
+    state.activeSubTabs = {};
+    persistDraft();
+
+    if (!autoGenerateOutfit) {
+      switchPage('workshop');
+      showToast('已为你调用好全套标签，可自由微调后生成');
+      return;
+    }
+
+    loadingText.textContent = '第二步：结合人设生成穿搭描写...';
+    switchPage('studio');
+    await generateOutfitDescriptions(false);
+  } catch (err) {
+    showToast('处理失败：' + err.message);
+  } finally {
+    btnMain.disabled = false; btnSub.disabled = false;
+    loading.style.display = 'none';
+    document.body.classList.remove('busy');
+  }
+}
+
+/* =========================================================================
+   6. 随机穿搭与按时代同频抽签
+   ========================================================================= */
+function pickRandom(arr, count = 1, exclude = []) {
+  const copy = arr.filter(x => !exclude.includes(x)), res = [];
+  for (let i = 0; i < count && copy.length; i++) {
+    res.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+  }
+  return res;
+}
+
+function getEraMatchedPool(cat, eraBase) {
+  if (!cat.groups) return cat.tags || [];
+  const matchedGroups = cat.groups.filter(g => !g.eras || g.eras.includes(eraBase));
+  const pool = (matchedGroups.length ? matchedGroups : cat.groups).flatMap(g => g.tags);
+  return pool;
+}
+
+function randomizeAllUnlocked(silent = false) {
+  const tags = state.currentOutfit.tags;
+  const locks = state.currentOutfit.locks;
+
+  if (!locks.era) {
+    // 若用户已在工坊选定某时代且未锁，随机时保留或按权重抽五大时代
+    const mainEras = ['现代', '古代', '西幻', '未来', '其他'];
+    const pickedMain = Math.random() < 0.55 ? '现代' : pickRandom(mainEras, 1)[0];
+    tags.era = [pickedMain];
+  }
+  const eraBase = detectActiveEraBase();
+
+  WARDROBE_CATEGORIES.slice(1).forEach(cat => {
+    if (locks[cat.key]) return;
+    const pool = getEraMatchedPool(cat, eraBase);
+    let count = 1;
+    if (cat.key === 'style' || cat.key === 'color' || cat.key === 'garment' || cat.key === 'accessory') {
+      count = Math.random() < 0.65 ? 2 : 1;
+    }
+    tags[cat.key] = pickRandom(pool, count);
+  });
+
+  state.activeSubTabs = {};
+  persistDraft();
+  if (state.page === 'workshop') renderWorkshop();
+  if (!silent) showToast(`已按「${eraBase}」时代抽好一套协调穿搭标签`);
+}
+
+function randomizeSingleCategory(catKey, event) {
+  if (event) event.stopPropagation();
+  const cat = WARDROBE_CATEGORIES.find(c => c.key === catKey);
+  if (!cat) return;
+  if (catKey === 'era') {
+    const mainEras = ['现代', '古代', '西幻', '未来', '其他'];
+    const cur = detectActiveEraBase();
+    state.currentOutfit.tags.era = pickRandom(mainEras, 1, [cur]);
+    state.activeSubTabs = {};
+  } else {
+    const eraBase = detectActiveEraBase();
+    const pool = getEraMatchedPool(cat, eraBase);
+    const count = (catKey === 'style' || catKey === 'garment' || catKey === 'accessory') ? 2 : 1;
+    state.currentOutfit.tags[catKey] = pickRandom(pool, count);
+  }
+  persistDraft();
+  renderWorkshop();
+  showToast(`已重摇「${cat.title}」`);
+}
+
+function startCustomWorkshop() {
+  switchPage('workshop');
+}
+
+function startRandomOutfit() {
+  randomizeAllUnlocked(true);
+  if (!getNormalizedBaseUrl() || !state.settings.apiKey || !state.settings.model) {
+    switchPage('workshop');
+    showToast('已随机抽好一套穿搭标签！配置接口后即可一键生成描写');
+    return;
+  }
+  switchPage('studio');
+  generateOutfitDescriptions(false);
+}
+
+function rerollAndRegenerate() {
+  // 锁定当前时代基底，重摇其余未锁定项并直接生成
+  const hadEraLock = state.currentOutfit.locks.era;
+  state.currentOutfit.locks.era = true;
+  randomizeAllUnlocked(true);
+  state.currentOutfit.locks.era = hadEraLock;
+  renderStudioTagStrip();
+  generateOutfitDescriptions(false);
+}
+
+/* =========================================================================
+   7. 自定穿搭工坊渲染（含时代联动置顶）
+   ========================================================================= */
+function renderWorkshop() {
+  updatePersonaBanners();
+  const totalAll = countAllSelectedTags();
+  document.getElementById('totalTagCountBadge').textContent = `已选 ${totalAll} 项`;
+  document.getElementById('extraNotesInput').value = state.currentOutfit.extraNotes || '';
+
+  const container = document.getElementById('workshopCategories');
+  container.innerHTML = WARDROBE_CATEGORIES.map(cat =>
+    renderCategoryCard(cat, state.currentOutfit.tags[cat.key] || [], !!state.currentOutfit.locks[cat.key])
+  ).join('');
+  afterWorkshopRender();
+}
+
+function afterWorkshopRender() {
+  const pop = state._pop;
+  state._pop = null;
+  if (pop) {
+    requestAnimationFrame(() => {
+      const chip = Array.from(document.querySelectorAll(`.chip[data-cat="${pop.cat}"]`)).find(el => el.dataset.tag === pop.tag);
+      if (chip) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
+    });
+  }
+  const badge = document.getElementById('totalTagCountBadge');
+  if (badge) {
+    const cur = badge.textContent;
+    if (window.__lastTotalText && window.__lastTotalText !== cur) {
+      badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
+    }
+    window.__lastTotalText = cur;
+  }
+}
+
+function buildCategoryPreview(cat, selectedArr) {
+  if (!selectedArr.length) return cat.hint || '点击展开挑选（可不选）';
+  if (cat.previewByGroup && cat.groups) {
+    const parts = [];
+    cat.groups.forEach(g => {
+      const inGrp = selectedArr.filter(t => g.tags.includes(t));
+      if (inGrp.length) parts.push(`${g.name}：${inGrp.join('、')}`);
+    });
+    const preset = new Set(cat.groups.flatMap(g => g.tags));
+    const custom = selectedArr.filter(t => !preset.has(t));
+    if (custom.length) parts.push(`自定义：${custom.join('、')}`);
+    return parts.join('  ·  ');
+  }
+  return selectedArr.join(' · ');
+}
+
+function renderCategoryCard(cat, selectedArr, isLocked) {
+  const isOpen = !!state.openCats[cat.key];
+  const preview = buildCategoryPreview(cat, selectedArr);
+  const presetSet = new Set();
+  if (cat.tags) cat.tags.forEach(t => presetSet.add(t));
+  if (cat.groups) cat.groups.forEach(g => g.tags.forEach(t => presetSet.add(t)));
+  const customSelected = selectedArr.filter(t => !presetSet.has(t));
+
+  const chipHtml = (tag) => `<button class="chip ${selectedArr.includes(tag) ? 'selected' : ''}" data-cat="${cat.key}" data-tag="${escapeHtml(tag)}" onclick="toggleTag('${cat.key}',${cat.multi},'${escapeAttrJs(tag)}')">${escapeHtml(tag)}</button>`;
+
+  let bodyHtml = '';
+  if (cat.groups) {
+    let groups = [...cat.groups];
+    const eraBase = detectActiveEraBase();
+    if (cat.linkedToEra) {
+      const matched = groups.filter(g => g.eras && g.eras.includes(eraBase));
+      const others = groups.filter(g => !g.eras || !g.eras.includes(eraBase));
+      groups = [...matched, ...others];
+    }
+    let activeGrpId = state.activeSubTabs[cat.key];
+    if (!activeGrpId || !groups.some(g => g.id === activeGrpId)) activeGrpId = groups[0].id;
+    const activeGrp = groups.find(g => g.id === activeGrpId) || groups[0];
+
+    bodyHtml += `<div class="seg-track">` + groups.map(g => {
+      const isMatch = cat.linkedToEra && g.eras && g.eras.includes(eraBase);
+      const cnt = g.tags.filter(t => selectedArr.includes(t)).length;
+      return `<button class="seg-btn ${activeGrpId === g.id ? 'active' : ''}" onclick="setSubTab('${cat.key}','${g.id}')">${escapeHtml(g.name)}${isMatch ? '<span class="seg-rec">推荐</span>' : ''}${cnt ? `<span class="seg-count">${cnt}</span>` : ''}</button>`;
+    }).join('') + `</div>`;
+    if (activeGrp.desc) bodyHtml += `<div class="seg-desc">${escapeHtml(activeGrp.desc)}</div>`;
+    bodyHtml += `<div class="chip-wrap">` + activeGrp.tags.map(chipHtml).join('') + renderCustomChipsHtml(cat.key, customSelected) + `</div>`;
+  } else {
+    bodyHtml += `<div class="chip-wrap">` + cat.tags.map(chipHtml).join('') + renderCustomChipsHtml(cat.key, customSelected) + `</div>`;
+  }
+
+  return `<div class="cat-card ${isOpen ? 'open' : ''}" data-key="${cat.key}">
+    <div class="cat-head" onclick="toggleCatOpen('${cat.key}')">
+      <div class="cat-head-left">
+        <div class="cat-title-row"><span class="cat-title">${escapeHtml(cat.title)}</span>${selectedArr.length ? `<span class="badge soft">${selectedArr.length}</span>` : ''}</div>
+        <div class="cat-preview ${selectedArr.length ? 'has-val' : ''}">${escapeHtml(preview)}</div>
+      </div>
+      <div class="cat-tools">
+        <button class="mini-tool ${isLocked ? 'locked' : ''}" title="锁定/解锁该类" onclick="toggleLock('${cat.key}',event)">${isLocked ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>` : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`}</button>
+        <button class="mini-tool" title="重摇该类" onclick="randomizeSingleCategory('${cat.key}',event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg></button>
+        <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+    </div>
+    <div class="cat-body"><div class="cat-body-inner">${bodyHtml}</div></div>
+  </div>`;
+}
+
+function renderCustomChipsHtml(catKey, customSelected) {
+  return customSelected.map(t => `<button class="chip custom-tag-selected" onclick="toggleTag('${catKey}',true,'${escapeAttrJs(t)}')">${escapeHtml(t)} ×</button>`).join('') +
+    `<button class="chip custom-chip" onclick="openCustomTagModal('${catKey}')">+ 自定义</button>`;
+}
+
+function expandCardBody(card) {
+  const body = card.querySelector('.cat-body');
+  if (!body) return;
+  if (card.classList.contains('open') && body.style.height !== '0px') return;
+  clearTimeout(body._t);
+  body.style.height = '0px';
+  body.style.opacity = '0';
+  card.classList.add('open');
+  void body.offsetHeight;
+  body.style.height = body.scrollHeight + 'px';
+  body.style.opacity = '1';
+  body._t = setTimeout(() => { body.style.height = 'auto'; }, 420);
+}
+function collapseCardBody(card) {
+  const body = card.querySelector('.cat-body');
+  if (!body) return;
+  clearTimeout(body._t);
+  body.style.height = body.scrollHeight + 'px';
+  void body.offsetHeight;
+  card.classList.remove('open');
+  body.style.height = '0px';
+  body.style.opacity = '0';
+  body._t = setTimeout(() => { body.style.height = '0px'; }, 420);
+}
+function toggleCatOpen(key) {
+  const willOpen = !state.openCats[key];
+  state.openCats[key] = willOpen;
+  const card = document.querySelector(`.cat-card[data-key="${key}"]`);
+  if (!card) { renderWorkshop(); return; }
+  if (willOpen) expandCardBody(card); else collapseCardBody(card);
+}
+function toggleStaticAccordion(cardId) {
+  const card = document.getElementById(cardId);
+  if (!card) return;
+  if (card.classList.contains('open')) collapseCardBody(card);
+  else expandCardBody(card);
+}
+function toggleExpandAll() {
+  state.allExpanded = !state.allExpanded;
+  WARDROBE_CATEGORIES.forEach(c => { state.openCats[c.key] = state.allExpanded; });
+  document.querySelectorAll('#workshopCategories .cat-card').forEach(card => {
+    state.allExpanded ? expandCardBody(card) : collapseCardBody(card);
+  });
+}
+function setSubTab(catKey, grpId) { state.activeSubTabs[catKey] = grpId; renderWorkshop(); }
+
+function toggleTag(catKey, isMulti, tag) {
+  const arr = state.currentOutfit.tags[catKey] || (state.currentOutfit.tags[catKey] = []);
+  const idx = arr.indexOf(tag);
+  if (idx >= 0) {
+    arr.splice(idx, 1);
+  } else {
+    if (!isMulti) arr.length = 0;
+    arr.push(tag);
+  }
+  state._pop = arr.includes(tag) ? { cat: catKey, tag } : null;
+  if (catKey === 'era') {
+    // 切换时代后重置各分类子标签页至推荐首位
+    state.activeSubTabs = {};
+    showToast(`已切换至「${detectActiveEraBase()}」时代，下方分类已联动置顶`);
+  }
+  persistDraft();
+  renderWorkshop();
+}
+
+function toggleLock(catKey, event) {
+  event.stopPropagation();
+  state.currentOutfit.locks[catKey] = !state.currentOutfit.locks[catKey];
+  persistDraft();
+  renderWorkshop();
+}
+
+function clearAllTags() {
+  Object.keys(state.currentOutfit.tags).forEach(k => { state.currentOutfit.tags[k] = k === 'era' ? ['现代'] : []; });
+  state.currentOutfit.extraNotes = '';
+  persistDraft();
+  renderWorkshop();
+  showToast('已清空已选穿搭标签');
+}
+
+function updateExtraNotes(val) { state.currentOutfit.extraNotes = val; persistDraft(); }
+
+function openCustomTagModal(catKey) {
+  state.customModalTarget = catKey;
+  document.getElementById('customTagInput').value = '';
+  document.getElementById('customTagModal').classList.add('show');
+  setTimeout(() => document.getElementById('customTagInput').focus(), 60);
+}
+function closeCustomTagModal() { document.getElementById('customTagModal').classList.remove('show'); state.customModalTarget = null; }
+function confirmAddCustomTag() {
+  const raw = document.getElementById('customTagInput').value.trim();
+  if (!raw || !state.customModalTarget) return closeCustomTagModal();
+  const items = raw.split(/[，,、\n]+/).map(s => s.trim()).filter(Boolean);
+  const arr = state.currentOutfit.tags[state.customModalTarget] || (state.currentOutfit.tags[state.customModalTarget] = []);
+  items.forEach(item => { if (!arr.includes(item)) arr.push(item); });
+  persistDraft();
+  closeCustomTagModal();
+  renderWorkshop();
+  showToast(`已添加 ${items.length} 个自定义标签`);
+}
+
+/* =========================================================================
+   8. 我的人设（多档案管理与快捷词条）
+   ========================================================================= */
+function renderPersonaPage() {
+  const rail = document.getElementById('personaRail');
+  const activeP = getActivePersona();
+  let html = state.personas.map((p, idx) => `
+    <button class="rail-pill ${p.id === activeP.id ? 'active' : ''}" onclick="selectPersona('${p.id}')">
+      <span class="rail-sub">人设 ${idx + 1}</span>
+      <span class="rail-main">${escapeHtml(p.name || ('人设 ' + (idx + 1)))}</span>
+      <span class="rail-count">${p.id === activeP.id ? '当前生效' : '点击启用'}</span>
+    </button>
+  `).join('');
+  html += `<button class="rail-pill add-pill" onclick="addPersona()"><span class="rail-sub">新建</span><span class="rail-main">+</span><span class="rail-count">人设卡</span></button>`;
+  rail.innerHTML = html;
+
+  document.getElementById('pNameInput').value = activeP.name || '';
+  document.getElementById('pBodyInput').value = activeP.body || '';
+  document.getElementById('pFaceInput').value = activeP.face || '';
+  document.getElementById('pFeatureInput').value = activeP.features || '';
+  document.getElementById('pStyleInput').value = activeP.styleNote || '';
+  document.getElementById('deletePersonaBtn').style.display = state.personas.length > 1 ? 'inline-flex' : 'none';
+
+  renderPersonaQuickChips('body', 'personaBodyChips', activeP.body || '');
+  renderPersonaQuickChips('face', 'personaFaceChips', activeP.face || '');
+  renderPersonaQuickChips('features', 'personaFeatureChips', activeP.features || '');
+}
+
+function renderPersonaQuickChips(fieldKey, containerId, currentVal) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const list = PERSONA_QUICK_CHIPS[fieldKey] || [];
+  box.innerHTML = list.map(item => {
+    const active = currentVal.includes(item);
+    return `<button class="chip ${active ? 'selected' : ''}" style="padding:5px 10px;font-size:11.5px;" onclick="togglePersonaQuickChip('${fieldKey}','${escapeAttrJs(item)}')">${escapeHtml(item)}</button>`;
+  }).join('');
+}
+
+function togglePersonaQuickChip(fieldKey, chipText) {
+  const p = getActivePersona();
+  if (!p) return;
+  const cur = (p[fieldKey] || '').trim();
+  const parts = cur ? cur.split(/[，,；;]+/).map(s => s.trim()).filter(Boolean) : [];
+  const idx = parts.indexOf(chipText);
+  if (idx >= 0) parts.splice(idx, 1);
+  else parts.push(chipText);
+  p[fieldKey] = parts.join('，');
+  persistPersonas();
+  renderPersonaPage();
+}
+
+function selectPersona(id) {
+  state.activePersonaId = id;
+  persistPersonas();
+  renderPersonaPage();
+  showToast(`已切换生效人设：${getActivePersona().name}`);
+}
+
+function addPersona() {
+  const np = createDefaultPersona(state.personas.length + 1);
+  np.body = ''; np.face = ''; np.features = ''; np.styleNote = '';
+  state.personas.push(np);
+  state.activePersonaId = np.id;
+  persistPersonas();
+  renderPersonaPage();
+  showToast(`已新建并启用 ${np.name}`);
+}
+
+function deleteCurrentPersona() {
+  if (state.personas.length <= 1) return showToast('至少需要保留一张人设卡');
+  const idx = state.personas.findIndex(p => p.id === state.activePersonaId);
+  if (idx >= 0) {
+    state.personas.splice(idx, 1);
+    state.activePersonaId = state.personas[0].id;
+    persistPersonas();
+    renderPersonaPage();
+    showToast('已删除该人设卡');
+  }
+}
+
+function clearCurrentPersona() {
+  const p = getActivePersona();
+  if (!p) return;
+  p.body = ''; p.face = ''; p.features = ''; p.styleNote = '';
+  persistPersonas();
+  renderPersonaPage();
+  showToast('已清空当前人设字段');
+}
+
+function updatePersonaField(field, val) {
+  const p = getActivePersona();
+  if (!p) return;
+  p[field] = val;
+  persistPersonas();
+  if (field === 'body' || field === 'face' || field === 'features') {
+    const mapId = field === 'body' ? 'personaBodyChips' : field === 'face' ? 'personaFaceChips' : 'personaFeatureChips';
+    renderPersonaQuickChips(field, mapId, val);
+  }
+}
+
+function savePersonaToast() {
+  persistPersonas();
+  showToast(`已保存「${getActivePersona().name}」，生成穿搭时将自动调取`);
+}
+
+function buildPersonaPromptText() {
+  const p = getActivePersona();
+  if (!p) return '未指定特定身材外貌，按匀称自然身形处理。';
+  const lines = [];
+  if (p.name) lines.push(`人设称呼：${p.name}`);
+  if (p.body) lines.push(`身高与体型轮廓：${p.body}`);
+  if (p.face) lines.push(`肤色与五官骨相：${p.face}`);
+  if (p.features) lines.push(`常驻发型与标志性外貌特征：${p.features}`);
+  if (p.styleNote) lines.push(`个人穿衣偏好与雷区：${p.styleNote}`);
+  return lines.length ? lines.join('\n') : '未填写具体外貌参数，请按贴合风格的自然身段描写。';
+}
+
+/* =========================================================================
+   9. 穿搭描写生成室（三版本解析 + 视角切换 + 一键复制）
+   ========================================================================= */
+function computeTagHash() {
+  return JSON.stringify({ t: state.currentOutfit.tags, e: state.currentOutfit.extraNotes, p: getActivePersona(), pov: state.currentOutfit.pov });
+}
+
+function buildOutfitPromptSummary() {
+  const t = state.currentOutfit.tags;
+  const lines = [];
+  WARDROBE_CATEGORIES.forEach(c => {
+    const vals = (t[c.key] || []).filter(Boolean);
+    if (vals.length) lines.push(`${c.title}：${vals.join('、')}`);
+  });
+  if ((state.currentOutfit.extraNotes || '').trim()) {
+    lines.push(`额外细节与避雷补充（优先满足）：${state.currentOutfit.extraNotes.trim()}`);
+  }
+  return lines.length ? lines.join('\n') : '未限制具体标签，请结合User人设自由搭配一套得体惊艳的穿搭。';
+}
+
+function getPovInstruction() {
+  const pov = state.currentOutfit.pov || 'first';
+  if (pov === 'first') return '全程使用第一人称“我”作为主语（例如：“我穿了一袭……”、“衬得我……”），方便用户直接作为“我”的动作外貌旁白发送。';
+  if (pov === 'third') return '全程使用第三人称“她”作为主语（例如：“她身着一袭……”、“勾勒出她……”），严禁出现第一人称“我”。';
+  return '采用无主语纯外观白描句式（直接从衣着光影写起，如：“一袭剪裁利落的暗夜黑丝绒长裙，领口微低露出精致锁骨……”），不出现“我”或“她”字，百搭任何对话视角。';
+}
+
+function setPovMode(pov) {
+  state.currentOutfit.pov = pov;
+  persistDraft();
+  renderPovButtons();
+  const hasContent = (state.currentOutfit.shortText || state.currentOutfit.detailText || state.currentOutfit.vibeText || '').trim();
+  if (hasContent && getNormalizedBaseUrl() && state.settings.apiKey && state.settings.model) {
+    generateOutfitDescriptions(false);
+  }
+}
+
+function renderPovButtons() {
+  const pov = state.currentOutfit.pov || 'first';
+  document.getElementById('povFirstBtn').classList.toggle('active', pov === 'first');
+  document.getElementById('povThirdBtn').classList.toggle('active', pov === 'third');
+  document.getElementById('povNoneBtn').classList.toggle('active', pov === 'none');
+}
+
+function renderStudioTagStrip() {
+  const box = document.getElementById('studioTagStrip');
+  const t = state.currentOutfit.tags;
+  const p = getActivePersona();
+  const allTags = [];
+  WARDROBE_CATEGORIES.forEach(c => (t[c.key] || []).forEach(v => allTags.push({ cat: c.title, val: v })));
+  const extra = (state.currentOutfit.extraNotes || '').trim();
+
+  box.className = 'tag-summary-strip' + (state.tagStripOpen ? ' open' : '');
+  box.innerHTML = `
+    <div class="tag-strip-head" onclick="toggleTagStrip()">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:700;color:var(--ink);font-size:12.5px;">已调用 ${allTags.length} 个穿搭标签 · 绑定人设「${escapeHtml(p.name)}」</div>
+        <div class="tag-strip-summary">${escapeHtml(allTags.map(x => x.val).join(' · ') || '自由搭配')}</div>
+      </div>
+      <span class="tag-strip-toggle">${state.tagStripOpen ? '收起' : '查看详情'}<span class="cat-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span></span>
+    </div>
+    <div class="tag-strip-body">
+      <div class="tag-strip-group">
+        <div class="tag-strip-group-title">当前生效人设（${escapeHtml(p.name)}）</div>
+        <div style="font-size:12px;color:var(--ink-2);line-height:1.6;">${escapeHtml([p.body, p.face, p.features, p.styleNote].filter(Boolean).join(' ｜ ') || '默认匀称身形')}</div>
+      </div>
+      <div class="tag-strip-group">
+        <div class="tag-strip-group-title">本次穿搭标签（点击下方「返回改标签」可增删）</div>
+        <div class="tag-summary-pills">
+          ${allTags.length ? allTags.map((x, i) => `<span class="badge ${i === 0 ? 'dark' : 'terra'}">${escapeHtml(x.val)}</span>`).join('') : '<span class="badge soft">未指定，由模型自由搭配</span>'}
+        </div>
+      </div>
+      ${extra ? `<div class="tag-strip-group"><div class="tag-strip-group-title">一句话需求 / 额外补充</div><div style="font-size:12px;color:var(--ink-2);white-space:pre-wrap;line-height:1.6;">${escapeHtml(extra)}</div></div>` : ''}
+    </div>`;
+}
+
+function toggleTagStrip() { state.tagStripOpen = !state.tagStripOpen; renderStudioTagStrip(); }
+
+function renderStudio() {
+  renderStudioTagStrip();
+  renderPovButtons();
+  document.getElementById('outfitTitleInput').value = state.currentOutfit.title || '';
+  const edShort = document.getElementById('editorShort');
+  const edDetail = document.getElementById('editorDetail');
+  const edVibe = document.getElementById('editorVibe');
+  edShort.value = state.currentOutfit.shortText || '';
+  edDetail.value = state.currentOutfit.detailText || '';
+  edVibe.value = state.currentOutfit.vibeText || '';
+  growEditor(edShort);
+  growEditor(edDetail);
+  growEditor(edVibe);
+}
+
+function goGenerateOutfit() {
+  const total = countAllSelectedTags();
+  if (total === 0 && !(state.currentOutfit.extraNotes || '').trim()) {
+    return showToast('请至少选 1 个标签或写一句补充，也可点「重摇未锁定」随机抽取');
+  }
+  const hasText = (state.currentOutfit.shortText || state.currentOutfit.detailText || state.currentOutfit.vibeText || '').trim();
+  const shouldGen = !hasText || state.currentOutfit.lastTagHash !== computeTagHash();
+  state.tagStripOpen = false;
+  switchPage('studio');
+  if (shouldGen) generateOutfitDescriptions(false);
+}
+
+function setStudioLoading(loading, text = '正在为你搭配裁剪...') {
+  document.getElementById('studioLoading').style.display = loading ? 'inline-flex' : 'none';
+  document.getElementById('studioLoadingText').textContent = text;
+  document.body.classList.toggle('busy', !!loading);
+}
+
+function parseThreeVariantsStream(rawText) {
+  const clean = rawText.replace(/\*\*/g, '');
+  let title = '', shortText = '', detailText = '', vibeText = '';
+
+  const tMatch = clean.match(/===TITLE===\s*([\s\S]*?)(?====SHORT===|$)/i);
+  const sMatch = clean.match(/===SHORT===\s*([\s\S]*?)(?====DETAIL===|$)/i);
+  const dMatch = clean.match(/===DETAIL===\s*([\s\S]*?)(?====VIBE===|$)/i);
+  const vMatch = clean.match(/===VIBE===\s*([\s\S]*?)$/i);
+
+  if (tMatch) title = tMatch[1].replace(/^[：:\s]+/, '').split('\n')[0].replace(/[《》【】]/g, '').trim();
+  if (sMatch) shortText = sMatch[1].trim();
+  if (dMatch) detailText = dMatch[1].trim();
+  if (vMatch) vibeText = vMatch[1].trim();
+
+  // 兼容模型未按分隔符输出时的兜底切分
+  if (!shortText && !detailText && !vibeText && clean.trim()) {
+    const blocks = clean.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+    shortText = blocks[0] || '';
+    detailText = blocks[1] || '';
+    vibeText = blocks.slice(2).join('\n\n') || '';
+  }
+  return { title, shortText, detailText, vibeText };
+}
+
+async function generateOutfitDescriptions(isRevise = false) {
+  if (!ensureApiReady()) return;
+  const reviseNote = isRevise ? document.getElementById('outfitReviseInput').value.trim() : '';
+  if (isRevise && !reviseNote) return showToast('请先输入微调修改意见');
+
+  const customRule = (state.prompts.outfit || DEFAULT_OUTFIT_PROMPT).trim();
+  const tagSummary = buildOutfitPromptSummary();
+  const personaSummary = buildPersonaPromptText();
+  const povRule = getPovInstruction();
+
+  let userPrompt = `${customRule}
+
+【主语与人称视角要求】
+${povRule}
+
+【当前生效的 User 人设档案（请将服装剪裁与她的身材、肤色、外貌特征自然融合）】
+${personaSummary}
+
+【本次选定的穿搭标签与细节要求】
+${tagSummary}`;
+
+  if (isRevise) {
+    userPrompt += `
+
+【当前已生成的三版穿搭描写】
+极简版：${state.currentOutfit.shortText}
+细节版：${state.currentOutfit.detailText}
+氛围版：${state.currentOutfit.vibeText}
+
+【用户微调意见（请严格按此修改）】
+${reviseNote}`;
+  }
+
+  userPrompt += `\n\n请立刻严格按 ===TITLE===、===SHORT===、===DETAIL===、===VIBE=== 四个标记输出纯文本：`;
+
+  setStudioLoading(true, isRevise ? '正在按意见微调穿搭...' : '正在结合人设量身裁剪...');
+  const edTitle = document.getElementById('outfitTitleInput');
+  const edShort = document.getElementById('editorShort');
+  const edDetail = document.getElementById('editorDetail');
+  const edVibe = document.getElementById('editorVibe');
+
+  try {
+    const out = await callLLM([{ role: 'user', content: userPrompt }], {
+      onChunk: (partial) => {
+        const parsed = parseThreeVariantsStream(partial);
+        if (parsed.title) { state.currentOutfit.title = parsed.title; edTitle.value = parsed.title; }
+        state.currentOutfit.shortText = parsed.shortText; edShort.value = parsed.shortText; growEditor(edShort);
+        state.currentOutfit.detailText = parsed.detailText; edDetail.value = parsed.detailText; growEditor(edDetail);
+        state.currentOutfit.vibeText = parsed.vibeText; edVibe.value = parsed.vibeText; growEditor(edVibe);
+      }
+    });
+
+    const finalParsed = parseThreeVariantsStream(out);
+    if (!finalParsed.shortText && !finalParsed.detailText) throw new Error('模型返回内容为空');
+    if (finalParsed.title) { state.currentOutfit.title = finalParsed.title; edTitle.value = finalParsed.title; }
+    state.currentOutfit.shortText = finalParsed.shortText; edShort.value = finalParsed.shortText; growEditor(edShort);
+    state.currentOutfit.detailText = finalParsed.detailText; edDetail.value = finalParsed.detailText; growEditor(edDetail);
+    state.currentOutfit.vibeText = finalParsed.vibeText; edVibe.value = finalParsed.vibeText; growEditor(edVibe);
+    state.currentOutfit.lastTagHash = computeTagHash();
+
+    if (isRevise) document.getElementById('outfitReviseInput').value = '';
+    persistDraft();
+    saveCurrentToLibrary(true);
+    showToast('穿搭描写已生成，点击右上角即可一键复制');
+  } catch (err) {
+    showToast('生成失败：' + err.message);
+  } finally {
+    setStudioLoading(false);
+  }
+}
+
+/* =========================================================================
+   10. 一键复制、导出与衣柜收藏夹
+   ========================================================================= */
+async function copyTextSafe(text, customMsg = null) {
+  if (!text || !text.trim()) return showToast('暂无可复制内容');
+  try {
+    await navigator.clipboard.writeText(text.trim());
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text.trim();
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  showToast(customMsg || '已复制到剪贴板');
+}
+
+function copyVariant(type) {
+  if (type === 'short') copyTextSafe(state.currentOutfit.shortText || document.getElementById('editorShort').value, '已复制【极简一句话版】穿搭，可直接粘贴进对话框');
+  if (type === 'detail') copyTextSafe(state.currentOutfit.detailText || document.getElementById('editorDetail').value, '已复制【细节质感版】穿搭，可直接粘贴进对话框');
+  if (type === 'vibe') copyTextSafe(state.currentOutfit.vibeText || document.getElementById('editorVibe').value, '已复制【氛围动态版】穿搭，可直接粘贴进对话框');
+}
+
+function buildCombinedOutfitText(outfit = state.currentOutfit) {
+  const parts = [];
+  if (outfit.title) parts.push(`【${outfit.title}】`);
+  if (outfit.shortText) parts.push(`一、极简一句话版\n${outfit.shortText}`);
+  if (outfit.detailText) parts.push(`二、细节质感版\n${outfit.detailText}`);
+  if (outfit.vibeText) parts.push(`三、氛围动态版\n${outfit.vibeText}`);
+  return parts.join('\n\n');
+}
+
+function copyAllVariants() {
+  const txt = buildCombinedOutfitText();
+  copyTextSafe(txt, '已复制全部三个版本的穿搭描写');
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+
+function exportOutfitTxt(customText = null, customTitle = null) {
+  const txt = customText !== null ? customText : buildCombinedOutfitText();
+  if (!txt || !txt.trim()) return showToast('暂无可导出内容');
+  const title = (customTitle || state.currentOutfit.title || 'User穿搭方案').replace(/[\\/:*?"<>|]/g, '').trim() || 'User穿搭方案';
+  downloadBlob(new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' }), `${title}.txt`);
+  showToast('已导出 TXT 文件');
+}
+
+const CRC32_TABLE = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function createStoredZip(files) {
+  const enc = new TextEncoder(), localParts = [], centralParts = []; let offset = 0;
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name), dataBytes = typeof f.content === 'string' ? enc.encode(f.content) : f.content, crc = crc32(dataBytes), size = dataBytes.length;
+    const lh = new Uint8Array(30 + nameBytes.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true); lv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30); localParts.push(lh, dataBytes);
+    const ch = new Uint8Array(46 + nameBytes.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true); cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); ch.set(nameBytes, 46); centralParts.push(ch);
+    offset += lh.length + dataBytes.length;
+  }
+  const centralSize = centralParts.reduce((s, b) => s + b.length, 0), eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...localParts, ...centralParts, eocd], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function escapeXml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
+function buildDocxBlob(plainText) {
+  const paragraphs = plainText.replace(/\r\n/g, '\n').split('\n').map(line => !line.trim() ? '<w:p/>' : `<w:p><w:r><w:rPr><w:rFonts w:ascii="PingFang SC" w:eastAsia="微软雅黑" w:hAnsi="PingFang SC"/><w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`).join('');
+  return createStoredZip([
+    { name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>` },
+    { name: '_rels/.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
+    { name: 'word/document.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>` }
+  ]);
+}
+function exportOutfitDocx(customText = null, customTitle = null) {
+  const txt = customText !== null ? customText : buildCombinedOutfitText();
+  if (!txt || !txt.trim()) return showToast('暂无可导出内容');
+  const title = (customTitle || state.currentOutfit.title || 'User穿搭方案').replace(/[\\/:*?"<>|]/g, '').trim() || 'User穿搭方案';
+  downloadBlob(buildDocxBlob(txt), `${title}.docx`);
+  showToast('已导出 DOCX 文档');
+}
+
+function saveCurrentToLibrary(silent = false) {
+  const o = state.currentOutfit;
+  const hasContent = (o.shortText || o.detailText || o.vibeText || '').trim();
+  if (!hasContent) { if (!silent) showToast('还没有生成穿搭描写可保存'); return; }
+
+  const eraBase = detectActiveEraBase();
+  const defaultTitle = [o.tags.color[0], o.tags.garment[0] || o.tags.style[0] || (eraBase + '穿搭')].filter(Boolean).join('');
+  const record = {
+    id: o.id || ('lib_' + Date.now()),
+    title: o.title || defaultTitle || '未命名穿搭',
+    updatedAt: new Date().toISOString(),
+    era: eraBase,
+    style: o.tags.style[0] || '',
+    occasion: o.tags.occasion[0] || '',
+    personaName: getActivePersona().name || '默认人设',
+    snippet: o.detailText || o.shortText || o.vibeText || '',
+    snapshot: JSON.parse(JSON.stringify(o))
+  };
+  o.id = record.id;
+  const idx = state.library.findIndex(x => x.id === record.id);
+  if (idx >= 0) state.library.splice(idx, 1);
+  state.library.unshift(record);
+  persistLibrary();
+  persistDraft();
+  if (!silent) showToast('已收入我的衣柜收藏夹');
+}
+
+function formatTimelineDate(iso) {
+  const d = new Date(iso);
+  return {
+    hm: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+    md: `${d.getMonth() + 1}月${d.getDate()}日`
+  };
+}
+
+function renderLibrary() {
+  document.getElementById('libraryCountText').textContent = `共 ${state.library.length} 套收藏穿搭`;
+  const wrap = document.getElementById('libraryList');
+  if (!state.library.length) {
+    wrap.innerHTML = `<div class="empty-state"><div style="font-size:15px;font-weight:700;color:var(--ink);">衣柜收藏夹还是空的</div><p>去试试「今天想穿什么？」或「随机穿搭」定做你的第一套衣服吧</p></div>`;
+    return;
+  }
+  wrap.innerHTML = state.library.map(item => {
+    const { hm, md } = formatTimelineDate(item.updatedAt);
+    return `<div class="timeline-item">
+      <div class="timeline-time"><div class="t-main">${hm}</div><div class="t-sub">${md}</div></div>
+      <div class="timeline-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div class="lib-title">${escapeHtml(item.title)}</div>
+          <span class="badge soft" style="flex-shrink:0;">${escapeHtml(item.personaName || '默认人设')}</span>
+        </div>
+        <div class="lib-sub">${escapeHtml(item.snippet)}</div>
+        <div class="lib-tags">
+          <span class="badge dark">${escapeHtml(item.era || '现代')}</span>
+          ${item.occasion ? `<span class="badge terra">${escapeHtml(item.occasion)}</span>` : ''}
+          ${item.style ? `<span class="badge sage">${escapeHtml(item.style)}</span>` : ''}
+        </div>
+        <div class="lib-footer">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-xs" onclick="loadFromLibrary('${item.id}')">查看/编辑</button>
+            <button class="btn btn-soft btn-xs" onclick="copyLibraryItem('${item.id}','short')">复制简版</button>
+            <button class="btn btn-soft btn-xs" onclick="copyLibraryItem('${item.id}','detail')">复制细节版</button>
+          </div>
+          <button class="btn btn-terra btn-xs" onclick="deleteLibraryItem('${item.id}')">删除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  requestAnimationFrame(() => {
+    wrap.querySelectorAll('.timeline-item').forEach((el, i) => {
+      el.style.setProperty('--i', Math.min(i, 8));
+      el.classList.add('revealed');
+    });
+  });
+}
+
+function loadFromLibrary(id) {
+  const item = state.library.find(x => x.id === id);
+  if (!item) return;
+  state.currentOutfit = { ...createEmptyOutfitDraft(), ...JSON.parse(JSON.stringify(item.snapshot)) };
+  state.tagStripOpen = false;
+  persistDraft();
+  switchPage('studio');
+  showToast('已从衣柜载入该套穿搭');
+}
+
+function copyLibraryItem(id, mode = 'detail') {
+  const item = state.library.find(x => x.id === id);
+  if (!item || !item.snapshot) return;
+  const s = item.snapshot;
+  const txt = mode === 'short' ? (s.shortText || s.detailText) : (s.detailText || s.vibeText || s.shortText);
+  copyTextSafe(txt, mode === 'short' ? '已复制极简一句话版' : '已复制细节质感版');
+}
+
+function deleteLibraryItem(id) {
+  if (!confirm('确定从衣柜删除这套穿搭吗？')) return;
+  state.library = state.library.filter(x => x.id !== id);
+  persistLibrary();
+  renderLibrary();
+  showToast('已从衣柜移除');
+}
+
+/* =========================================================================
+   11. API 调用与设置页管理
+   ========================================================================= */
+function getNormalizedBaseUrl() { return (state.settings.baseUrl || '').trim().replace(/\/+$/, ''); }
+function ensureApiReady() {
+  if (!getNormalizedBaseUrl() || !state.settings.apiKey || !state.settings.model) {
+    showToast('请先在设置页填写接口地址、Key 并选择模型');
+    switchPage('settings');
+    return false;
+  }
+  return true;
+}
+
+async function callLLM(messages, { onChunk = null, maxTokens = null, temperature = null, streamOverride = null } = {}) {
+  const useStream = streamOverride !== null ? streamOverride : !!state.settings.stream;
+  const resp = await fetch(`${getNormalizedBaseUrl()}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.settings.apiKey.trim()}` },
+    body: JSON.stringify({
+      model: state.settings.model,
+      messages,
+      temperature: temperature !== null ? temperature : Number(state.settings.temperature),
+      top_p: Number(state.settings.topP),
+      max_tokens: maxTokens !== null ? maxTokens : Number(state.settings.maxTokens),
+      stream: useStream
+    })
+  });
+  if (!resp.ok) throw new Error(`接口返回 ${resp.status}：${(await resp.text().catch(() => '')).slice(0, 160)}`);
+  if (!useStream) {
+    const data = await resp.json(), choice = data.choices?.[0] || {}, text = choice.message?.content || '';
+    if (onChunk) onChunk(text);
+    return text;
+  }
+  const reader = resp.body.getReader(), decoder = new TextDecoder('utf-8');
+  let buffer = '', fullText = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data:')) continue;
+      const payload = trimmed.slice(5).trim();
+      if (payload === '[DONE]') continue;
+      try {
+        const json = JSON.parse(payload), choice = json.choices?.[0] || {};
+        const delta = choice.delta?.content || '';
+        if (delta) { fullText += delta; if (onChunk) onChunk(fullText); }
+      } catch (e) {}
+    }
+  }
+  return fullText;
+}
+
+function updateTopbarStatus() {
+  const dot = document.getElementById('topStatusDot'), txt = document.getElementById('topModelText');
+  dot.className = 'status-dot ' + (state.settings.connStatus === 'ok' ? 'ok' : state.settings.connStatus === 'err' ? 'err' : '');
+  txt.textContent = state.settings.model || (state.settings.apiKey ? '未选模型' : '配置接口');
+}
+
+function renderSettings() {
+  document.getElementById('apiBaseUrl').value = state.settings.baseUrl || '';
+  document.getElementById('apiKey').value = state.settings.apiKey || '';
+  document.getElementById('apiTemp').value = state.settings.temperature;
+  document.getElementById('apiTopP').value = state.settings.topP;
+  document.getElementById('apiMaxTokens').value = state.settings.maxTokens;
+  document.getElementById('apiStream').checked = !!state.settings.stream;
+  updateParamDisplay(false);
+  renderModelSelect();
+
+  document.getElementById('promptOutfitInput').value = state.prompts.outfit || DEFAULT_OUTFIT_PROMPT;
+  updatePromptPreview();
+}
+
+function updatePromptPreview() {
+  const o = (state.prompts.outfit || '').trim();
+  const el = document.getElementById('previewOutfitPrompt');
+  if (el) el.textContent = `当前 ${o.length} 字：${o.slice(0, 28)}...`;
+}
+
+function saveCustomPrompts(toast = false) {
+  state.prompts.outfit = document.getElementById('promptOutfitInput').value;
+  try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(state.prompts)); } catch (e) {}
+  updatePromptPreview();
+  if (toast) showToast('穿搭生成指令已保存');
+}
+
+function resetOutfitPrompt() {
+  state.prompts.outfit = DEFAULT_OUTFIT_PROMPT;
+  try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(state.prompts)); } catch (e) {}
+  renderSettings();
+  showToast('已恢复默认穿搭生成指令');
+}
+
+function renderModelSelect() {
+  const sel = document.getElementById('apiModelSelect'), models = state.settings.models || [];
+  sel.innerHTML = models.length
+    ? models.map(m => `<option value="${escapeHtml(m)}" ${m === state.settings.model ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')
+    : `<option value="${escapeHtml(state.settings.model || '')}">${escapeHtml(state.settings.model || '请点击下方自动获取模型')}</option>`;
+}
+function onModelSelectChange(val) { state.settings.model = val; saveSettings(); }
+
+function updateRangeFill() {
+  ['apiTemp', 'apiTopP', 'apiMaxTokens'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    const min = Number(el.min), max = Number(el.max), v = Number(el.value);
+    el.style.setProperty('--fill', (((v - min) / (max - min)) * 100).toFixed(2) + '%');
+  });
+}
+function updateParamDisplay(doSave = true) {
+  document.getElementById('tempVal').textContent = Number(document.getElementById('apiTemp').value).toFixed(2);
+  document.getElementById('topPVal').textContent = Number(document.getElementById('apiTopP').value).toFixed(2);
+  document.getElementById('maxTokVal').textContent = document.getElementById('apiMaxTokens').value;
+  updateRangeFill();
+  if (doSave) saveSettings();
+}
+function saveSettings() {
+  state.settings.baseUrl = document.getElementById('apiBaseUrl').value.trim();
+  state.settings.apiKey = document.getElementById('apiKey').value.trim();
+  state.settings.temperature = Number(document.getElementById('apiTemp').value);
+  state.settings.topP = Number(document.getElementById('apiTopP').value);
+  state.settings.maxTokens = Number(document.getElementById('apiMaxTokens').value);
+  state.settings.stream = document.getElementById('apiStream').checked;
+  localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  updateTopbarStatus();
+}
+function toggleKeyVis() { const input = document.getElementById('apiKey'); input.type = input.type === 'password' ? 'text' : 'password'; }
+
+async function fetchModels() {
+  saveSettings(); const baseUrl = getNormalizedBaseUrl();
+  if (!baseUrl || !state.settings.apiKey) return showToast('请先填写 Base URL 和 Key');
+  const btn = document.getElementById('fetchModelsBtn'); btn.disabled = true; btn.textContent = '正在获取模型列表...';
+  try {
+    const resp = await fetch(`${baseUrl}/models`, { headers: { 'Authorization': `Bearer ${state.settings.apiKey}` } });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const list = ((await resp.json()).data || []).map(x => x.id).filter(Boolean).sort();
+    if (!list.length) throw new Error('返回模型列表为空');
+    state.settings.models = list;
+    if (!list.includes(state.settings.model)) state.settings.model = list[0];
+    state.settings.connStatus = 'ok';
+    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+    renderModelSelect(); updateTopbarStatus(); showToast(`成功获取 ${list.length} 个模型`);
+  } catch (err) {
+    state.settings.connStatus = 'err'; updateTopbarStatus(); showToast('获取模型失败：' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '自动获取模型';
+  }
+}
+
+async function testConnection() {
+  saveSettings();
+  if (!getNormalizedBaseUrl() || !state.settings.apiKey) return showToast('请先填写接口地址和密钥');
+  if (!state.settings.model) { await fetchModels(); if (!state.settings.model) return; }
+  const btn = document.getElementById('testConnBtn'); btn.disabled = true; btn.textContent = '正在测试连接...';
+  try {
+    await callLLM([{ role: 'user', content: '请只回复两个字：正常' }], { maxTokens: 16, streamOverride: false });
+    state.settings.connStatus = 'ok';
+    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+    updateTopbarStatus(); showToast('连接测试成功，模型响应正常');
+  } catch (err) {
+    state.settings.connStatus = 'err'; updateTopbarStatus(); showToast('连接失败：' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '测试连接';
+  }
+}
+
+/* =========================================================================
+   12. 工具函数、动效与水印初始化
+   ========================================================================= */
+function growEditor(el) {
+  if (!el) return;
+  const min = parseFloat(getComputedStyle(el).minHeight) || 0;
+  el.style.height = 'auto';
+  el.style.height = Math.max(min, el.scrollHeight + 2) + 'px';
+}
+function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function escapeAttrJs(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, ' '); }
+
+(function initMotion() {
+  const RIPPLE_TARGETS = '.btn,.chip,.nav-item,.rail-pill,.mini-tool,.icon-circle-btn,.seg-btn,.mode-mini-btn,.status-pill,.prompt-history-item,.hero-entry,.dashed-card,.back-link,.cat-head';
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest(RIPPLE_TARGETS);
+    if (!el || el.disabled) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.1;
+    const span = document.createElement('span');
+    span.className = 'ripple';
+    span.style.width = span.style.height = size + 'px';
+    span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    el.appendChild(span);
+    setTimeout(() => span.remove(), 640);
+  }, { passive: true });
+
+  document.querySelectorAll('.script-editor').forEach(el => el.addEventListener('input', () => growEditor(el)));
+  document.querySelectorAll('input[type="range"]').forEach(el => el.addEventListener('input', updateRangeFill));
+  updateRangeFill();
+
+  const topbar = document.querySelector('.topbar');
+  const onScroll = () => { if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 12); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  document.getElementById('customTagInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') confirmAddCustomTag();
+    if (e.key === 'Escape') closeCustomTagModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const m = document.getElementById('customTagModal');
+      if (m && m.classList.contains('show')) closeCustomTagModal();
+    }
+  });
+})();
+
+loadAllStorage();
+updateTopbarStatus();
+renderHome();
+
+function buildWatermark() {
+  const layer = document.getElementById('watermarkLayer');
+  if (!layer) return;
+  const text = '本页面由小呔免费制作（详情请看底部创作者声明）';
+  const w = layer.clientWidth || window.innerWidth;
+  const h = layer.clientHeight || window.innerHeight;
+  const stepX = 360, stepY = 172;
+  const cols = Math.ceil(w / stepX) + 1, rows = Math.ceil(h / stepY) + 2;
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * stepX + (r % 2 ? stepX / 2 : 0) - 60;
+      const y = r * stepY - 20;
+      html += '<span style="left:' + x + 'px;top:' + y + 'px">' + text + '</span>';
+    }
+  }
+  layer.innerHTML = html;
+}
+let wmTimer = null;
+window.addEventListener('resize', function () { clearTimeout(wmTimer); wmTimer = setTimeout(buildWatermark, 200); });
+buildWatermark();
+</script>
+</body>
+</html>
