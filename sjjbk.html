@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>随机剧本生成库</title>
+<title>BG剧本生成库2.0</title>
 <style>
   :root {
     --bg: #E9E5DF; --bg-desktop: #DCD7CF; --surface: #FFFFFF; --surface-soft: #F5F2ED;
@@ -19,13 +19,13 @@
   .app-shell { width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; background: var(--bg); position: relative; padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 40px rgba(24,24,27,0.08); }
   @media (min-width: 540px) { body { padding: 20px 0; } .app-shell { min-height: calc(100vh - 40px); border-radius: 36px; overflow: hidden; } }
   .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 12px; background: rgba(233,229,223,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .topbar-title { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--ink); }
+  .topbar-title { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; color: var(--ink); }
   .topbar-actions { display: flex; align-items: center; gap: 8px; }
-  .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--surface); border-radius: var(--radius-pill); font-size: 12px; font-weight: 500; color: var(--ink-2); box-shadow: var(--shadow-sm); cursor: pointer; max-width: 155px; border: none; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--surface); border-radius: var(--radius-pill); font-size: 12px; font-weight: 500; color: var(--ink-2); box-shadow: var(--shadow-sm); cursor: pointer; max-width: 150px; border: none; }
   .status-pill span.model-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; }
   .status-dot.ok { background: var(--sage); } .status-dot.err { background: var(--terra); }
-  .icon-circle-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #FFF; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.15s ease; flex-shrink: 0; }
+  .icon-circle-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #FFF; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.15s ease; flex-shrink: 0; font-family: inherit; font-size: 11px; font-weight: 700; }
   .icon-circle-btn:active { transform: scale(0.93); }
   .page { display: none; padding: 4px 18px 34px; animation: fadeIn 0.22s ease; }
   .page.active { display: block; }
@@ -40,6 +40,7 @@
   .entry-body { flex: 1; min-width: 0; }
   .entry-title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
   .entry-desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+  .creator-statement { margin-top: 16px; padding: 13px 16px; border-radius: var(--radius-lg); background: rgba(255,255,255,0.48); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.6; text-align: center; user-select: none; }
   .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; white-space: nowrap; }
   .badge.terra { background: var(--terra-bg); color: var(--terra); } .badge.sage { background: var(--sage-bg); color: var(--sage); }
   .badge.dark { background: var(--ink); color: #FFF; } .badge.soft { background: var(--surface-soft); color: var(--ink-2); }
@@ -47,7 +48,7 @@
   .btn:active { transform: scale(0.97); } .btn:disabled { opacity: 0.45; pointer-events: none; }
   .btn-primary { background: var(--ink); color: #FFF; } .btn-white { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
   .btn-soft { background: var(--surface-soft); color: var(--ink); } .btn-terra { background: var(--terra-bg); color: var(--terra); } .btn-sage { background: var(--sage-bg); color: var(--sage); }
-  .btn-sm { padding: 8px 14px; font-size: 12.5px; } .btn-xs { padding: 6px 11px; font-size: 12px; } .btn-block { width: 100%; flex-shrink: 1; }
+  .btn-sm { padding: 9px 14px; font-size: 12.5px; } .btn-xs { padding: 6px 11px; font-size: 12px; } .btn-block { width: 100%; flex-shrink: 1; }
   .rail-scroll { display: flex; gap: 9px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
   .rail-scroll::-webkit-scrollbar { display: none; }
   .rail-pill { flex-shrink: 0; min-width: 68px; padding: 10px 12px; border-radius: 26px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; box-shadow: var(--shadow-sm); border: none; font-family: inherit; }
@@ -99,6 +100,9 @@
   .step-switch { display: flex; background: var(--surface); padding: 5px; border-radius: var(--radius-pill); box-shadow: var(--shadow-sm); margin-bottom: 12px; }
   .step-btn { flex: 1; border: none; background: transparent; padding: 9px 12px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; font-family: inherit; }
   .step-btn.active { background: var(--ink); color: #FFF; }
+  .mode-mini-switch { display: inline-flex; background: var(--surface-soft); padding: 3px; border-radius: var(--radius-pill); gap: 2px; }
+  .mode-mini-btn { border: none; background: transparent; padding: 5px 10px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; font-family: inherit; }
+  .mode-mini-btn.active { background: var(--ink); color: #FFF; }
   .tag-summary-strip { background: rgba(255,255,255,0.72); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--ink-2); }
   .tag-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
   .tag-strip-summary { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -109,9 +113,9 @@
   .tag-strip-group { margin-bottom: 11px; } .tag-strip-group:last-child { margin-bottom: 0; }
   .tag-strip-group-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
   .tag-summary-pills { display: flex; flex-wrap: wrap; gap: 5px; }
-  .script-editor { width: 100%; min-height: 300px; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px; font-size: 13.5px; line-height: 1.72; color: var(--ink); background: var(--surface-soft); font-family: inherit; outline: none; resize: vertical; }
+  .script-editor { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px; font-size: 13.5px; line-height: 1.72; color: var(--ink); background: var(--surface-soft); font-family: inherit; outline: none; resize: vertical; }
   .script-editor:focus { background: #FFF; border-color: var(--ink); }
-  .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .export-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
   .timeline-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
   .timeline-time { width: 50px; flex-shrink: 0; padding-top: 12px; }
   .timeline-time .t-main { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
@@ -160,14 +164,14 @@
 <body>
 <div class="app-shell">
   <header class="topbar">
-    <div class="topbar-title" id="topbarTitle">剧本生成库</div>
+    <div class="topbar-title" id="topbarTitle">BG剧本生成库2.0</div>
     <div class="topbar-actions">
       <button class="status-pill" onclick="switchPage('settings')">
         <span class="status-dot" id="topStatusDot"></span>
         <span class="model-label" id="topModelText">配置接口</span>
       </button>
-      <button class="icon-circle-btn" title="新建随机剧本" onclick="startRandomWorkshop()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>
+      <button class="icon-circle-btn" title="API 接口设置" onclick="switchPage('settings')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
       </button>
     </div>
   </header>
@@ -208,6 +212,7 @@
       </div>
       <div id="homeRecentList"></div>
     </div>
+    <div class="creator-statement">创作者声明：本工具与生成剧本仅供个人自娱游玩，严禁任何形式的商用、倒卖、搬运及自媒体公开发布。</div>
   </main>
 
   <main id="page-chat" class="page">
@@ -224,7 +229,7 @@
     <div class="card">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px;">说说你想玩什么样的剧本</div>
       <div style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">写下世界观参考、男主人数、想要的拉扯感和避雷点。提交后不陪聊，直接打好标签跳到工坊。</div>
-      <textarea class="textarea" id="directPromptInput" style="min-height:130px;" placeholder="例如：我要玩类似道诡异仙的修仙世界观剧本，不要阴婚，两个男主修罗场，一个表面温和实则疯批，一个冷淡但护短"></textarea>
+      <textarea class="textarea" id="directPromptInput" style="min-height:140px;" placeholder="把你的脑洞告诉我吧"></textarea>
       <div style="margin-top:12px;margin-bottom:14px;">
         <div style="font-size:11.5px;color:var(--ink-3);font-weight:600;margin-bottom:7px;">点一下试试示例灵感</div>
         <div class="chip-wrap">
@@ -267,7 +272,7 @@
     <div id="workshopCategories"></div>
     <div class="card" id="extraNoteCard" style="padding:15px 16px;">
       <div style="font-size:14px;font-weight:700;margin-bottom:8px;">额外脑洞与避雷补充</div>
-      <textarea class="textarea" id="extraNotesInput" placeholder="可补充标签库里没有的细节、角色间特殊渊源、或者你不想要的元素（例如：类似道诡异仙氛围、不要阴婚）" oninput="updateExtraNotes(this.value)"></textarea>
+      <textarea class="textarea" id="extraNotesInput" style="min-height:220px;" placeholder="可补充标签库里没有的细节、角色间特殊渊源、或者你不想要的元素（例如：类似道诡异仙氛围、不要阴婚）" oninput="updateExtraNotes(this.value)"></textarea>
     </div>
     <div style="display:flex;gap:8px;margin-top:6px;">
       <button class="btn btn-primary btn-block" onclick="goGenerateOutline()">确认标签，生成故事大纲</button>
@@ -290,10 +295,13 @@
           <input type="text" class="input" id="scriptTitleInput" placeholder="剧本标题（生成后可自定修改）" oninput="state.currentScript.title=this.value;persistDraft();" style="font-weight:700;padding:8px 12px;flex:1;min-width:0;">
           <button class="btn btn-soft btn-sm" onclick="generateOutline(false)">重写</button>
         </div>
-        <textarea class="script-editor" id="outlineEditor" placeholder="点击重写或等待大纲生成。这里只构建世界观切入、人物张力和开局起手式，不写大结局..." oninput="state.currentScript.outline=this.value;persistDraft();"></textarea>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <input type="text" class="input" id="outlineReviseInput" placeholder="输入微调意见，比如：把开场改得更剑拔弩张一点" style="flex:1;min-width:0;">
-          <button class="btn btn-soft btn-sm" onclick="generateOutline(true)">微调</button>
+        <textarea class="script-editor" id="outlineEditor" placeholder="点击重写或等待大纲生成。全程第三人称构建世界观切入、人物张力和开局起手式，不写大结局..." oninput="state.currentScript.outline=this.value;persistDraft();"></textarea>
+        <div style="margin-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-2);">大纲微调意见</span>
+            <button class="btn btn-soft btn-xs" onclick="generateOutline(true)">按意见微调大纲</button>
+          </div>
+          <textarea class="textarea" id="outlineReviseInput" style="min-height:125px;" placeholder="输入详细的微调意见，比如：把开场改得更剑拔弩张一点，增加更多场景细节和人物过往矛盾..."></textarea>
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
@@ -302,18 +310,20 @@
     </div>
     <div id="studioStep2" style="display:none;">
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;">
-          <span style="font-size:14px;font-weight:700;">完整指令与设定预览</span>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-soft btn-xs" onclick="toggleFinalViewMode()" id="viewModeBtn">仅看细拆</button>
-            <button class="btn btn-sage btn-xs" onclick="saveCurrentToLibrary()">存入剧本库</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+          <div class="mode-mini-switch">
+            <button class="mode-mini-btn active" id="modeFullBtn" onclick="setFinalViewMode(false)">完整拼装</button>
+            <button class="mode-mini-btn" id="modeDetailBtn" onclick="setFinalViewMode(true)">仅看细拆</button>
           </div>
+          <button class="btn btn-sage btn-xs" onclick="saveCurrentToLibrary()">存入剧本库</button>
         </div>
-        <textarea class="script-editor" id="finalScriptEditor" style="min-height:380px;" placeholder="等待细拆内容生成，系统会自动拼装顶部规则、排版要求和底部启动指令..." oninput="onFinalEditorInput(this.value)"></textarea>
+        <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px;" id="exportScopeHint">当前为完整拼装模式：复制与导出均包含小雨滴 2.0 固定规则</div>
+        <textarea class="script-editor" id="finalScriptEditor" style="min-height:380px;" placeholder="等待细拆内容生成，包含世界观、角色设定、重要NPC、其他补充、用户背景与开场剧情..." oninput="onFinalEditorInput(this.value)"></textarea>
         <div class="export-grid">
           <button class="btn btn-primary btn-sm" onclick="copyFinalScript()">一键复制</button>
           <button class="btn btn-soft btn-sm" onclick="exportFinalTxt()">导出 TXT</button>
           <button class="btn btn-terra btn-sm" onclick="exportFinalDocx()">导出 DOCX</button>
+          <button class="btn btn-sage btn-sm" id="exportWbBtn" onclick="exportWorldbookJson()">导出世界书 JSON</button>
         </div>
       </div>
     </div>
@@ -346,32 +356,68 @@
 
     <div class="setting-group-label">参数</div>
     <div class="card" style="padding:6px 16px;">
-      <div class="slider-block"><div class="slider-head"><span>Temperature</span><span class="slider-val" id="tempVal">0.75</span></div><input type="range" id="apiTemp" min="0" max="2" step="0.05" value="0.75" oninput="updateParamDisplay()"></div>
+      <div class="slider-block"><div class="slider-head"><span>Temperature</span><span class="slider-val" id="tempVal">0.80</span></div><input type="range" id="apiTemp" min="0" max="2" step="0.05" value="0.80" oninput="updateParamDisplay()"></div>
       <div class="slider-block"><div class="slider-head"><span>Top P</span><span class="slider-val" id="topPVal">0.90</span></div><input type="range" id="apiTopP" min="0.05" max="1" step="0.05" value="0.90" oninput="updateParamDisplay()"></div>
       <div class="slider-block">
         <div class="slider-head"><span>最大回复长度</span><span class="slider-val" id="maxTokVal">8192</span></div>
         <input type="range" id="apiMaxTokens" min="1024" max="32000" step="256" value="8192" oninput="updateParamDisplay()">
-        <div style="font-size:11.5px;color:var(--ink-3);margin-top:6px;">多男主剧本建议 8000 以上，被截断时会自动续写</div>
+        <div style="font-size:11.5px;color:var(--ink-3);margin-top:6px;">长篇大纲与多男主细拆建议 8000 以上，被截断时会自动续写</div>
       </div>
       <div class="setting-row"><label>流式输出</label><label class="switch"><input type="checkbox" id="apiStream" checked onchange="saveSettings()"><span class="switch-slider"></span></label></div>
     </div>
 
-    <button class="btn btn-primary btn-block" id="testConnBtn" onclick="testConnection()" style="margin-bottom:14px;">测试连接</button>
+    <button class="btn btn-primary btn-block" id="testConnBtn" onclick="testConnection()" style="margin-bottom:16px;">测试连接</button>
 
-    <div class="setting-group-label">剧本文笔限制指令</div>
-    <div class="cat-card open" id="stylePromptCard">
-      <div class="cat-head" onclick="document.getElementById('stylePromptCard').classList.toggle('open')">
+    <div class="setting-group-label">一、大纲生成指令</div>
+    <div class="cat-card" id="promptCardOutline">
+      <div class="cat-head" onclick="document.getElementById('promptCardOutline').classList.toggle('open')">
         <div class="cat-head-left">
-          <div class="cat-title">自定义文笔与行文限制</div>
-          <div class="cat-preview" id="stylePromptPreview">未填写，点击粘贴你的文笔限制指令</div>
+          <div class="cat-title">自定义大纲输出规则与文笔要求</div>
+          <div class="cat-preview has-val" id="previewOutlinePrompt">已启用默认第三人称长篇大纲指令</div>
         </div>
         <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
       </div>
       <div class="cat-body">
-        <textarea class="textarea" id="stylePromptInput" style="min-height:150px;" placeholder="把你的文笔要求、禁用词清单、白描规则或喜欢的文风范例粘贴到这里。每次生成大纲和细拆剧本时，会自动带给模型严格执行。" oninput="saveStylePrompt(false)"></textarea>
+        <textarea class="textarea" id="promptOutlineInput" style="min-height:200px;" oninput="saveCustomPrompts(false)"></textarea>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveStylePrompt(true)">保存文笔指令</button>
-          <button class="btn btn-soft btn-sm" onclick="clearStylePrompt()">清空</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveCustomPrompts(true)">保存大纲指令</button>
+          <button class="btn btn-terra btn-sm" onclick="resetSinglePrompt('outline')">恢复默认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group-label">二、细拆设定指令</div>
+    <div class="cat-card" id="promptCardDetail">
+      <div class="cat-head" onclick="document.getElementById('promptCardDetail').classList.toggle('open')">
+        <div class="cat-head-left">
+          <div class="cat-title">自定义细拆模块与文笔要求</div>
+          <div class="cat-preview has-val" id="previewDetailPrompt">已含世界观、角色、NPC、其他补充与开场</div>
+        </div>
+        <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+      <div class="cat-body">
+        <textarea class="textarea" id="promptDetailInput" style="min-height:240px;" oninput="saveCustomPrompts(false)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveCustomPrompts(true)">保存细拆指令</button>
+          <button class="btn btn-terra btn-sm" onclick="resetSinglePrompt('detail')">恢复默认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group-label">三、世界书生成指令（适配 Kelivo 拆分条目）</div>
+    <div class="cat-card" id="promptCardWorldbook">
+      <div class="cat-head" onclick="document.getElementById('promptCardWorldbook').classList.toggle('open')">
+        <div class="cat-head-left">
+          <div class="cat-title">自定义世界书拆分逻辑与触发词规则</div>
+          <div class="cat-preview has-val" id="previewWorldbookPrompt">已适配 Kelivo 自动拆分多条目 JSON</div>
+        </div>
+        <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+      <div class="cat-body">
+        <textarea class="textarea" id="promptWorldbookInput" style="min-height:200px;" oninput="saveCustomPrompts(false)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="saveCustomPrompts(true)">保存世界书指令</button>
+          <button class="btn btn-terra btn-sm" onclick="resetSinglePrompt('worldbook')">恢复默认</button>
         </div>
       </div>
     </div>
@@ -381,14 +427,14 @@
       <div class="cat-head" onclick="document.getElementById('templateCard').classList.toggle('open')">
         <div class="cat-head-left">
           <div class="cat-title">编辑顶部规则 / 排版要求 / 启动指令</div>
-          <div class="cat-preview">已内置小雨滴指令2.0全文，支持在线修改或一键恢复默认</div>
+          <div class="cat-preview">完整拼装模式下自动拼接头尾，仅看细拆模式下不拼接</div>
         </div>
         <span class="cat-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
       </div>
       <div class="cat-body">
-        <div class="group-label">顶部固定规则（位于角色设定之前）</div>
+        <div class="group-label">顶部固定规则（位于细拆设定之前）</div>
         <textarea class="textarea" id="tplHeaderInput" style="min-height:130px;" onchange="saveTemplateSettings()"></textarea>
-        <div class="group-label">中间文字输出排版要求（位于角色设定与用户背景之间）</div>
+        <div class="group-label">中间文字输出排版要求（位于角色/补充设定与用户背景之间）</div>
         <textarea class="textarea" id="tplMidInput" style="min-height:90px;" onchange="saveTemplateSettings()"></textarea>
         <div class="group-label">底部启动指令（位于开场剧情之后）</div>
         <textarea class="textarea" id="tplFooterInput" style="min-height:110px;" onchange="saveTemplateSettings()"></textarea>
@@ -423,6 +469,78 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const DEFAULT_PROMPTS = {
+  outline: `你是一位擅长创作高质感、强活人感、反套路角色扮演剧本的资深编剧。请根据用户选定的标签与补充要求，直接输出一份扎实饱满的角色扮演起手式故事大纲。
+
+必须严格遵守以下规则：
+1、全程强制使用第三人称客观视角叙述，严禁出现“我”或任何第一人称视角，用户角色统一用“她”或具体身份称呼指代。
+2、绝对禁止写到大结局，严禁把中后期感情走向、和解过程与最终真相提前剧透写死。大纲只负责把时代舞台搭实、把利益纠葛和人物拉扯感拉满、把开局钩子埋深，后续剧情全部留给玩家亲自体验。
+3、篇幅与细节硬性要求：全文总字数控制在 1800 至 2800 字之间，拒绝几百字的空洞提纲。必须写出具体的环境质感、生存法则或行业潜规则、人物各自盘算的利益筹码与未挑明的暗流。若有多位男主，必须清晰拉开每位男主的立场、性格反差与修罗场博弈空间。
+4、文风克制老练，以具体物象、生活细节和现实逻辑传递张力，严禁堆砌网文陈词滥调与空泛形容词，严格遵守全部避雷要求。
+5、输出纯文本排版，严禁使用井号标题、星号加粗或表格。第一行单独写：标题：XXX，空一行后依次按以下四个板块深度展开：
+
+世界观与当下切面
+
+人物关系与暗涌张力
+
+她的入局处境与筹码
+
+开局起手式设计`,
+
+  detail: `你是一位顶级的角色扮演设定师。请根据已确认的标签与故事大纲，全程使用第三人称纯文本进行深度细拆，直接输出正文，不要寒暄也不要反问。
+
+写作与文风要求：
+1、严格遵守全部避雷要求，拒绝机器味、翻译腔与网文廉价高频套话（严禁使用眼底闪过一丝、喉结滚动、嘴角勾起弧度、空气仿佛凝固、深邃眸子等套词）。多用具体的日常习惯、职业痕迹、物品交互与真实小毛病塑造活人感。
+2、输出纯文本，严禁使用井号标题、星号加粗或表格。
+3、若剧本包含多位主要男主，在“角色设定”模块必须按“角色设定（角色一：姓名）”、“角色设定（角色二：姓名）”分别独立写全每一位角色的全部字段，绝不能合并简写。
+4、请在“其他补充设定”写完之后、“用户的故事背景”之前，单独输出一行分隔标记：===SPLIT_USER_PART===
+
+请严格按以下模块顺序完整输出：
+
+世界观详细设定
+（详细写清时代背景、核心社会法则或副本机制、各方势力格局、高频核心活动场所的空间细节与氛围潜规则）
+
+角色设定
+姓名：
+年龄：
+身高：
+职业&身份：
+外貌&神态：
+身材&动作：
+性格&缺点：
+不同情绪下的反应：
+感情观与相处模式：
+说话习惯与台词范例：（给出3至5句贴合他日常口吻的真实短句范例，带出生活松弛感或个人锋芒，拒绝公关标准腔）
+内在精神想法：（先用一句实在的大白话，概括他平时怎么看待人情世故、努力、得失或者人与人的关系。并保留提醒：这部分是藏在冰山底下的暗线，只用来影响他的潜意识、决定和微小的情绪起伏，严禁角色在平时聊天里动不动就剖析自己，把这些内心想法像念台词一样直白地说给用户听。真正迷人的精神内核，是让你在相处中一点点自己品出来、摸出来的，而不是他自己举着喇叭告诉你的。）
+他的故事：
+
+重要NPC设定
+（塑造2至3位立场鲜明、能推动剧情摩擦或催化关系的配角，分别写清姓名、身份、性格特征、行事作风以及与主角们的利益或人情牵连）
+
+其他补充设定
+（补充双方未挑明的过往渊源、关键道具线索、相处禁忌、特殊互动机制或暗线伏笔）
+
+===SPLIT_USER_PART===
+
+用户的故事背景
+（全程用第三人称“她”交代其在当前世界里的公开身份、真实处境、手头筹码以及与各角色的初始纠葛，保留玩家可自由发挥的空间）
+
+用户的补充
+（留空或仅写一行简短提示，供玩家开玩前自行填写私有设定）
+
+开场剧情
+（第一行固定按“时间 空格 天气 空格 地点”格式起笔，空一行后用第三人称白描展开极具张力的开局画面。精准聚焦一两个环境道具与人物动作细节，绝对禁止代写用户的任何台词、动作、神态、生理反应、心理活动或决定，在恰好需要用户做出回应或行动的节点自然停笔）`,
+
+  worldbook: `请将当前剧本的故事大纲与细拆设定，拆解为适配 Kelivo 客户端导入的多条目世界书结构。所有条目正文全程使用第三人称客观陈述，去除空话套话，高密度保留具体设定细节、潜规则、人物特征与台词习惯。
+
+必须按以下颗粒度拆分为多个独立条目，绝不能把所有角色或设定糊在同一个条目里：
+1、世界观与底层规则（常驻生效 constant 为 true）：提炼时代背景、社会或副本核心运行法则、生存禁忌与整体基调。
+2、核心势力与主要场所（关键词触发 constant 为 false）：按关键组织、家族、宗门或高频核心场景拆分为 1 至 3 个独立条目，触发词填写具体地名、势力名及常用简称。
+3、男主独立档案（每位主要男主必须单独拆成 1 个独立条目，关键词触发 constant 为 false）：完整收录该男主的身份、外貌与动作习惯、性格反差与缺点、不同情绪反应、感情观、说话习惯与台词范例、冰山下的内在精神想法及个人经历。触发词必须包含其全名、单名或常用称呼、职位或身份头衔。
+4、重要NPC独立档案（每位重要NPC单独拆成 1 个条目，关键词触发 constant 为 false）：写清身份、性格特征、利益立场及与主角的关系，触发词填写NPC姓名与称呼。
+5、用户身份与关系暗线（常驻生效 constant 为 true）：收录用户的故事背景、初始处境、关键道具、双方隐藏渊源与其他补充机制。`
+};
+
 const DEFAULT_TEMPLATE = {
   header: `启动角色扮演模式，请严格遵守以下全部规则。
 
@@ -535,7 +653,7 @@ const CHAR_CATEGORIES = [
 const STORAGE_KEYS = {
   settings: 'rp_script_api_settings_v1',
   template: 'rp_script_template_v1',
-  stylePrompt: 'rp_script_style_prompt_v1',
+  prompts: 'rp_script_custom_prompts_v2',
   draft: 'rp_script_draft_v1',
   library: 'rp_script_library_v1',
   promptHistory: 'rp_script_direct_prompts_v1'
@@ -545,20 +663,22 @@ function createEmptyChar(index) {
   return { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: '角色 ' + index, tags: { species: [], vibe: [], personality: [], identity: [], speech: [], innerCore: [], relation: [], loveStyle: [] }, locks: {} };
 }
 function createEmptyDraft() {
-  return { id: 'draft_' + Date.now(), title: '', global: { countMode: ['单男主纯爱'], world: [], tone: [], userRole: [], conflict: [], opening: [] }, globalLocks: {}, extraNotes: '', characters: [createEmptyChar(1)], outline: '', lastOutlineTagHash: '', detailRolesPart: '', detailUserPart: '', finalFullText: '' };
+  return { id: 'draft_' + Date.now(), title: '', global: { countMode: ['单男主纯爱'], world: [], tone: [], userRole: [], conflict: [], opening: [] }, globalLocks: {}, extraNotes: '', characters: [createEmptyChar(1)], outline: '', lastOutlineTagHash: '', detailRolesPart: '', detailUserPart: '', detailOnlyText: '', finalFullText: '' };
 }
 
 const state = {
   page: 'home', workshopTab: 'global', studioStep: 1, showOnlyDetail: false, allExpanded: false, tagStripOpen: false,
   openCats: { countMode: true, world: true, species: true, vibe: true }, activeSubTabs: {}, customModalTarget: null,
-  settings: { baseUrl: '', apiKey: '', model: '', models: [], temperature: 0.75, topP: 0.90, maxTokens: 8192, stream: true, connStatus: 'idle' },
-  template: { ...DEFAULT_TEMPLATE }, stylePrompt: '', currentScript: createEmptyDraft(), library: [], promptHistory: []
+  settings: { baseUrl: '', apiKey: '', model: '', models: [], temperature: 0.80, topP: 0.90, maxTokens: 8192, stream: true, connStatus: 'idle' },
+  template: { ...DEFAULT_TEMPLATE },
+  prompts: { ...DEFAULT_PROMPTS },
+  currentScript: createEmptyDraft(), library: [], promptHistory: []
 };
 
 function loadAllStorage() {
   try { const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || 'null'); if (s) state.settings = { ...state.settings, ...s }; } catch (e) {}
   try { const t = JSON.parse(localStorage.getItem(STORAGE_KEYS.template) || 'null'); if (t && t.header) state.template = { ...DEFAULT_TEMPLATE, ...t }; } catch (e) {}
-  try { const sp = localStorage.getItem(STORAGE_KEYS.stylePrompt); if (sp !== null) state.stylePrompt = sp; } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.prompts) || 'null'); if (p) state.prompts = { ...DEFAULT_PROMPTS, ...p }; } catch (e) {}
   try { const d = JSON.parse(localStorage.getItem(STORAGE_KEYS.draft) || 'null'); if (d && d.global && Array.isArray(d.characters) && d.characters.length) state.currentScript = { ...createEmptyDraft(), ...d }; } catch (e) {}
   try { const lib = JSON.parse(localStorage.getItem(STORAGE_KEYS.library) || '[]'); if (Array.isArray(lib)) state.library = lib; } catch (e) {}
   try { const ph = JSON.parse(localStorage.getItem(STORAGE_KEYS.promptHistory) || '[]'); if (Array.isArray(ph)) state.promptHistory = ph; } catch (e) {}
@@ -571,13 +691,13 @@ function archiveDraftIfNeeded() { const s = state.currentScript; if ((s.outline 
 let toastTimer = null;
 function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-const PAGE_TITLES = { home: '剧本生成库', chat: '一句话打标签', workshop: '标签工坊', studio: '大纲与细拆', library: '我的剧本库', settings: '接口与模板' };
+const PAGE_TITLES = { home: 'BG剧本生成库2.0', chat: '一句话打标签', workshop: '标签工坊', studio: '大纲与细拆', library: '我的剧本库', settings: '接口与指令设置' };
 function switchPage(pageName) {
   state.page = pageName;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('page-' + pageName);
   if (target) target.classList.add('active');
-  document.getElementById('topbarTitle').textContent = PAGE_TITLES[pageName] || '剧本生成库';
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[pageName] || 'BG剧本生成库2.0';
   document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.page === ((pageName === 'chat' || pageName === 'studio') ? 'workshop' : pageName)));
   if (pageName === 'home') renderHome();
   if (pageName === 'workshop') renderWorkshop();
@@ -952,7 +1072,6 @@ async function callLLM(messages, { onChunk = null, maxTokens = null, temperature
 }
 
 function computeCurrentTagHash() { return JSON.stringify({ g: state.currentScript.global, e: state.currentScript.extraNotes, c: state.currentScript.characters.map(ch => ({ n: ch.name, t: ch.tags })) }); }
-function getStylePromptBlock() { const sp = (state.stylePrompt || '').trim(); return sp ? `\n\n【剧本文笔限制指令（最高优先级，必须严格遵守）】\n${sp}` : ''; }
 
 function buildTagPromptSummary() {
   const g = state.currentScript.global, gLines = [];
@@ -979,8 +1098,8 @@ function renderStudioTagStrip() {
     CHAR_CATEGORIES.forEach(c => (ch.tags[c.key] || []).forEach(t => tags.push(t)));
     groups.push({ name: ch.name || ('角色 ' + (idx + 1)), cls: 'sage', tags });
   });
-  const total = groups.reduce((a, g) => a + g.tags.length, 0), extra = (s.extraNotes || '').trim(), hasStyle = !!(state.stylePrompt || '').trim();
-  const summary = groups.map(g => `${g.name} ${g.tags.length}项`).join('  ·  ') + (hasStyle ? '  ·  已启用文笔限制' : '');
+  const total = groups.reduce((a, g) => a + g.tags.length, 0), extra = (s.extraNotes || '').trim();
+  const summary = groups.map(g => `${g.name} ${g.tags.length}项`).join('  ·  ');
   box.className = 'tag-summary-strip' + (state.tagStripOpen ? ' open' : '');
   box.innerHTML = `<div class="tag-strip-head" onclick="toggleTagStrip()"><div style="min-width:0;flex:1;"><div style="font-weight:700;color:var(--ink);font-size:12.5px;">本次已带入 ${total} 个标签${extra ? '，含额外补充' : ''}</div><div class="tag-strip-summary">${escapeHtml(summary)}</div></div><span class="tag-strip-toggle">${state.tagStripOpen ? '收起' : '展开'}<span class="cat-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span></span></div>
     <div class="tag-strip-body">${groups.map(g => `<div class="tag-strip-group"><div class="tag-strip-group-title">${escapeHtml(g.name)}</div><div class="tag-summary-pills">${g.tags.length ? g.tags.map(t => `<span class="badge ${g.cls}">${escapeHtml(t)}</span>`).join('') : '<span class="badge soft">未指定，由模型补全</span>'}</div></div>`).join('')}${extra ? `<div class="tag-strip-group"><div class="tag-strip-group-title">额外脑洞与避雷</div><div style="font-size:12px;color:var(--ink-2);white-space:pre-wrap;line-height:1.6;">${escapeHtml(extra)}</div></div>` : ''}</div>`;
@@ -1007,26 +1126,35 @@ function renderStudio() {
 function switchStudioStep(step) { state.studioStep = step; renderStudio(); }
 function setStudioLoading(loading, text = '生成中...') { document.getElementById('studioLoading').style.display = loading ? 'inline-flex' : 'none'; document.getElementById('studioLoadingText').textContent = text; }
 
+/* 大纲生成：读取设置页大纲指令 + 强制第三人称 + 自动防截断续写 */
 async function generateOutline(isRevise = false) {
   if (!ensureApiReady()) return;
   const reviseNote = isRevise ? document.getElementById('outlineReviseInput').value.trim() : '';
   if (isRevise && !reviseNote) return showToast('请先输入微调修改意见');
-  const tagSummary = buildTagPromptSummary(), styleBlock = getStylePromptBlock();
-  const rulesText = `【创作任务与铁律】
-请根据下方用户已选定的标签，直接输出一份角色扮演起手式故事大纲。
-1、禁止写到大结局，也不要把中后期感情线和真相剧透写死。只把舞台搭好，把人物拉扯感和开局悬念埋足，后续发展留给玩家。
-2、未提及的维度由你结合已选标签自由发挥补全。禁止说没收到标签、设定为空或反问用户，必须直接交出大纲正文。
-3、严格遵守用户填写的全部避雷条件和剧本文笔限制指令。如果有多位角色，明确区分每位角色的立场、性格与差异化关系。
-4、输出纯文本，不使用井号标题、星号加粗和表格。第一行单独写：标题：XXX，空一行后依次写：世界观与当下切面、人物关系与暗涌张力、用户的入局处境、开局起手式设计。`;
-  const combinedUserPrompt = isRevise
-    ? `${rulesText}${styleBlock}\n\n${tagSummary}\n\n【当前版本大纲】\n${state.currentScript.outline}\n\n【用户微调意见】\n${reviseNote}\n\n请按修改意见重写大纲正文（禁止写到大结局）：`
-    : `${rulesText}${styleBlock}\n\n${tagSummary}\n\n请直接输出完整故事大纲正文：`;
+  const tagSummary = buildTagPromptSummary();
+  const customOutlineRule = (state.prompts.outline || DEFAULT_PROMPTS.outline).trim();
 
-  setStudioLoading(true, isRevise ? '正在微调大纲...' : '正在构思大纲...');
+  const combinedUserPrompt = isRevise
+    ? `${customOutlineRule}\n\n【已确认标签与设定】\n${tagSummary}\n\n【当前版本大纲】\n${state.currentScript.outline}\n\n【用户微调意见】\n${reviseNote}\n\n请严格按上述指令与微调意见重写完整大纲正文（全程强制第三人称，严禁使用第一人称“我”，严禁写到大结局）：`
+    : `${customOutlineRule}\n\n【已确认标签与设定】\n${tagSummary}\n\n请立刻直接输出完整故事大纲正文（全程强制第三人称，严禁使用第一人称“我”）：`;
+
+  setStudioLoading(true, isRevise ? '正在微调大纲...' : '正在构思长篇大纲...');
   const editor = document.getElementById('outlineEditor'), previousOutline = state.currentScript.outline;
   if (!isRevise) { state.currentScript.outline = ''; editor.value = ''; }
   try {
-    const out = await callLLM([{ role: 'user', content: combinedUserPrompt }], { onChunk: (p) => { state.currentScript.outline = p; editor.value = p; } });
+    let out = await callLLM([{ role: 'user', content: combinedUserPrompt }], { onChunk: (p) => { state.currentScript.outline = p; editor.value = p; } });
+    let rounds = 0;
+    while (lastFinishReason === 'length' && rounds < 2) {
+      rounds++;
+      setStudioLoading(true, `大纲较长，正在自动续写第 ${rounds} 段...`);
+      const base = out;
+      const more = await callLLM([
+        { role: 'user', content: combinedUserPrompt },
+        { role: 'assistant', content: base },
+        { role: 'user', content: '上一条大纲因长度被截断。请紧接被截断的字继续往后写完剩余板块，全程保持第三人称，不重复已写内容，不写大结局。' }
+      ], { onChunk: (p) => { state.currentScript.outline = base + p; editor.value = base + p; } });
+      out = base + more;
+    }
     if (!out.trim()) throw new Error('模型返回了空内容');
     state.currentScript.outline = out.trim();
     state.currentScript.lastOutlineTagHash = computeCurrentTagHash();
@@ -1040,66 +1168,57 @@ async function generateOutline(isRevise = false) {
   } finally { setStudioLoading(false); }
 }
 
-function assembleCompleteScript(rolesText, userAndOpeningText) { return [state.template.header.trim(), rolesText.trim(), state.template.middle.trim(), userAndOpeningText.trim(), state.template.footer.trim()].filter(Boolean).join('\n\n\n'); }
-function syncFinalEditorDisplay() {
-  const editor = document.getElementById('finalScriptEditor'), btn = document.getElementById('viewModeBtn');
-  if (state.showOnlyDetail) { btn.textContent = '看完整拼装'; editor.value = [state.currentScript.detailRolesPart, state.currentScript.detailUserPart].filter(Boolean).join('\n\n'); }
-  else { btn.textContent = '仅看细拆'; editor.value = state.currentScript.finalFullText || ''; }
+function assembleCompleteScript(rolesText, userAndOpeningText) {
+  return [state.template.header.trim(), rolesText.trim(), state.template.middle.trim(), userAndOpeningText.trim(), state.template.footer.trim()].filter(Boolean).join('\n\n\n');
 }
-function toggleFinalViewMode() { state.showOnlyDetail = !state.showOnlyDetail; syncFinalEditorDisplay(); }
-function onFinalEditorInput(val) { if (!state.showOnlyDetail) { state.currentScript.finalFullText = val; persistDraft(); } }
 
+function getDetailOnlyText() {
+  if ((state.currentScript.detailOnlyText || '').trim()) return state.currentScript.detailOnlyText;
+  return [state.currentScript.detailRolesPart, state.currentScript.detailUserPart].filter(Boolean).join('\n\n');
+}
+
+function setFinalViewMode(onlyDetail) {
+  state.showOnlyDetail = !!onlyDetail;
+  syncFinalEditorDisplay();
+}
+
+function syncFinalEditorDisplay() {
+  const editor = document.getElementById('finalScriptEditor');
+  const fullBtn = document.getElementById('modeFullBtn');
+  const detailBtn = document.getElementById('modeDetailBtn');
+  const hint = document.getElementById('exportScopeHint');
+  if (fullBtn) fullBtn.classList.toggle('active', !state.showOnlyDetail);
+  if (detailBtn) detailBtn.classList.toggle('active', state.showOnlyDetail);
+
+  if (state.showOnlyDetail) {
+    if (hint) hint.textContent = '当前为仅看细拆模式：一键复制、导出 TXT 与 DOCX 均只导出纯细拆内容（不含小雨滴 2.0 规则）';
+    editor.value = getDetailOnlyText();
+  } else {
+    if (hint) hint.textContent = '当前为完整拼装模式：一键复制、导出 TXT 与 DOCX 均包含小雨滴 2.0 固定规则';
+    editor.value = state.currentScript.finalFullText || '';
+  }
+}
+
+function onFinalEditorInput(val) {
+  if (state.showOnlyDetail) {
+    state.currentScript.detailOnlyText = val;
+  } else {
+    state.currentScript.finalFullText = val;
+  }
+  persistDraft();
+}
+
+/* 细拆生成：读取设置页细拆指令（含世界观/角色/NPC/其他补充/用户背景/开场） */
 async function generateFullDetails() {
   if (!state.currentScript.outline.trim()) return showToast('请先生成或填写故事大纲');
   if (!ensureApiReady()) return;
   state.studioStep = 2; state.showOnlyDetail = false; renderStudio();
-  setStudioLoading(true, '正在按文档框架细拆人物与开场...');
-  const charCount = state.currentScript.characters.length, styleBlock = getStylePromptBlock();
-  const multiNote = charCount > 1 ? `本次剧本包含 ${charCount} 位主要角色，请在角色设定部分分别完整写出每一位角色的全部字段（用“角色设定（角色一：姓名）”、“角色设定（角色二：姓名）”区分），不能合并简写。` : '请严格输出以下角色设定全部字段。';
-  const combinedPrompt = `请根据下方已确认的标签、故事大纲与文笔限制指令，严格按照指定字段进行深度细拆，直接输出正文，不要寒暄也不要反问。
+  setStudioLoading(true, '正在按细拆指令生成设定与开场...');
+  const charCount = state.currentScript.characters.length;
+  const customDetailRule = (state.prompts.detail || DEFAULT_PROMPTS.detail).trim();
+  const multiNote = charCount > 1 ? `本次剧本包含 ${charCount} 位主要角色，请在角色设定部分分别独立写全每一位角色的全部字段（用“角色设定（角色一：姓名）”、“角色设定（角色二：姓名）”区分），绝不能合并简写。` : '本次剧本包含 1 位主要角色，请完整写出角色设定全部字段。';
 
-写作要求：
-1、严格遵守下方全部避雷要求和剧本文笔限制指令。
-2、“内在精神想法”先用一句很实在的大白话点破他对世界和人际关系的底层看法，并保留冰山暗线提醒。
-3、“说话习惯与台词范例”给出3到5句贴合他平时口吻的真实短句。
-4、“开场剧情”采用第三人称，严禁代写用户的任何台词、心理、动作或决定，在需要用户反应或表态的瞬间自然停笔。
-5、输出纯文本，严禁使用井号标题、星号加粗或表格。
-6、在“角色设定”全部写完之后、写“用户的故事背景”之前，单独输出一行分隔标记：===SPLIT_USER_PART===${styleBlock}
-
-【已确认标签】
-${buildTagPromptSummary()}
-
-【已确认故事大纲】
-${state.currentScript.outline}
-
-【严格输出格式要求】
-${multiNote}
-
-角色设定
-姓名：
-年龄：
-身高：
-职业&身份：
-外貌&神态：
-身材&动作：
-性格&缺点：
-不同情绪下的反应：
-感情观与相处模式：
-说话习惯与台词范例：
-内在精神想法：
-（先用一句很实在的大白话，概括他平时怎么看待人情世故、努力、得失或者人与人的关系。并附注：这部分是藏在冰山底下的暗线，只用来影响他的潜意识、决定和微小的情绪起伏，严禁角色在平时聊天里动不动就剖析自己，把这些内心想法像念台词一样直白地说给用户听。真正迷人的精神内核，是让你在相处中一点点自己品出来、摸出来的，而不是他自己举着喇叭告诉你的。）
-他的故事：
-
-===SPLIT_USER_PART===
-
-用户的故事背景
-（贴合大纲与用户身份定位，交代用户在当前世界里的处境、身份和与角色的渊源，保留玩家自由发挥的空间）
-
-用户的补充
-（留空或给出一行简短提示，方便玩家开玩前自己加私有设定）
-
-开场剧情
-（第一行按“时间 空格 天气 空格 地点”格式起笔，空一行后进入纯文本开局，停在需要用户接话或行动的节点，绝不代写用户）`;
+  const combinedPrompt = `${customDetailRule}\n\n【角色数量要求】\n${multiNote}\n\n【已确认标签】\n${buildTagPromptSummary()}\n\n【已确认故事大纲】\n${state.currentScript.outline}\n\n请立刻按细拆指令直接输出完整细拆正文：`;
 
   const editor = document.getElementById('finalScriptEditor');
   document.getElementById('startDetailBtn').disabled = true;
@@ -1125,7 +1244,9 @@ ${multiNote}
       const idx = raw.indexOf('用户的故事背景');
       if (idx > 0) { rolesPart = raw.slice(0, idx).trim(); userPart = raw.slice(idx).trim(); }
     }
-    state.currentScript.detailRolesPart = rolesPart; state.currentScript.detailUserPart = userPart;
+    state.currentScript.detailRolesPart = rolesPart;
+    state.currentScript.detailUserPart = userPart;
+    state.currentScript.detailOnlyText = [rolesPart, userPart].filter(Boolean).join('\n\n');
     state.currentScript.finalFullText = assembleCompleteScript(rolesPart, userPart);
     persistDraft(); syncFinalEditorDisplay(); saveCurrentToLibrary(true);
     if (lastFinishReason !== 'length') showToast('细拆完成，已拼装 2.0 固定指令并自动存档');
@@ -1134,19 +1255,37 @@ ${multiNote}
   } finally { setStudioLoading(false); document.getElementById('startDetailBtn').disabled = false; }
 }
 
-function getExportFilename(ext) { return `${(state.currentScript.title || '角色扮演剧本').replace(/[\\/:*?"<>|]/g, '').trim() || '角色扮演剧本'}.${ext}`; }
-async function copyTextSafe(text) {
-  if (!text) return showToast('暂无可复制内容');
-  try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
-  showToast('已复制完整剧本到剪贴板');
+/* 获取当前模式对应文本：仅看细拆时只取纯细拆，完整拼装时取完整版 */
+function getActiveExportText() {
+  if (state.showOnlyDetail) return getDetailOnlyText();
+  return state.currentScript.finalFullText || document.getElementById('finalScriptEditor').value;
 }
-function copyFinalScript() { copyTextSafe(state.currentScript.finalFullText || document.getElementById('finalScriptEditor').value); }
+
+function getExportFilename(ext) {
+  const base = (state.currentScript.title || '角色扮演剧本').replace(/[\\/:*?"<>|]/g, '').trim() || '角色扮演剧本';
+  const suffix = state.showOnlyDetail ? '_纯细拆' : '';
+  return `${base}${suffix}.${ext}`;
+}
+
+async function copyTextSafe(text, customMsg = null) {
+  if (!text || !text.trim()) return showToast('暂无可复制内容');
+  try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+  showToast(customMsg || '已复制到剪贴板');
+}
+
+function copyFinalScript() {
+  const txt = getActiveExportText();
+  copyTextSafe(txt, state.showOnlyDetail ? '已复制纯细拆内容（不含 2.0 规则）' : '已复制完整拼装剧本到剪贴板');
+}
+
 function downloadBlob(blob, filename) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500); }
+
 function exportFinalTxt(customText = null, customTitle = null) {
-  const txt = customText || state.currentScript.finalFullText || document.getElementById('finalScriptEditor').value;
-  if (!txt.trim()) return showToast('暂无可导出内容');
-  downloadBlob(new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' }), customTitle ? `${customTitle.replace(/[\\/:*?"<>|]/g, '')}.txt` : getExportFilename('txt'));
-  showToast('已导出 TXT 文件');
+  const txt = customText !== null ? customText : getActiveExportText();
+  if (!txt || !txt.trim()) return showToast('暂无可导出内容');
+  const fname = customTitle ? `${customTitle.replace(/[\\/:*?"<>|]/g, '')}.txt` : getExportFilename('txt');
+  downloadBlob(new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' }), fname);
+  showToast(customText === null && state.showOnlyDetail ? '已导出纯细拆 TXT 文件' : '已导出 TXT 文件');
 }
 
 const CRC32_TABLE = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } return t; })();
@@ -1175,16 +1314,128 @@ function buildDocxBlob(plainText) {
   ]);
 }
 function exportFinalDocx(customText = null, customTitle = null) {
-  const txt = customText || state.currentScript.finalFullText || document.getElementById('finalScriptEditor').value;
-  if (!txt.trim()) return showToast('暂无可导出内容');
-  downloadBlob(buildDocxBlob(txt), customTitle ? `${customTitle.replace(/[\\/:*?"<>|]/g, '')}.docx` : getExportFilename('docx'));
-  showToast('已本地打包导出 DOCX 文档');
+  const txt = customText !== null ? customText : getActiveExportText();
+  if (!txt || !txt.trim()) return showToast('暂无可导出内容');
+  const fname = customTitle ? `${customTitle.replace(/[\\/:*?"<>|]/g, '')}.docx` : getExportFilename('docx');
+  downloadBlob(buildDocxBlob(txt), fname);
+  showToast(customText === null && state.showOnlyDetail ? '已导出纯细拆 DOCX 文档' : '已本地打包导出 DOCX 文档');
+}
+
+/* 现场生成并导出适配 Kelivo 多条目自动拆分的世界书 JSON */
+async function exportWorldbookJson() {
+  const detailTxt = getDetailOnlyText();
+  const outlineTxt = (state.currentScript.outline || '').trim();
+  if (!detailTxt && !outlineTxt) return showToast('请先生成大纲或细拆内容');
+  if (!ensureApiReady()) return;
+
+  const btn = document.getElementById('exportWbBtn');
+  btn.disabled = true;
+  btn.textContent = '正在拆分世界书...';
+  setStudioLoading(true, '正在按 Kelivo 格式拆分多条目世界书...');
+
+  const wbRule = (state.prompts.worldbook || DEFAULT_PROMPTS.worldbook).trim();
+  const wbPrompt = `${wbRule}
+
+【当前剧本标题】
+${state.currentScript.title || '未命名剧本'}
+
+【故事大纲】
+${outlineTxt}
+
+【细拆设定内容】
+${detailTxt}
+
+请严格只输出合法的 JSON 对象，禁止输出代码块以外的任何解释文字，JSON 结构如下：
+{
+  "entries": [
+    {
+      "name": "条目标题（如：世界观与核心规则 / 男主档案：谢凛 / 重要NPC：林叔）",
+      "keys": ["触发词1", "触发词2", "触发词3"],
+      "constant": false,
+      "content": "该条目的完整第三人称客观设定正文"
+    }
+  ]
+}`;
+
+  try {
+    let raw = await callLLM([{ role: 'user', content: wbPrompt }], { streamOverride: false, temperature: 0.35 });
+    let rounds = 0;
+    while (lastFinishReason === 'length' && rounds < 2) {
+      rounds++;
+      const more = await callLLM([
+        { role: 'user', content: wbPrompt },
+        { role: 'assistant', content: raw },
+        { role: 'user', content: '上一条 JSON 因长度限制被截断，请紧接截断位置补全剩余的 JSON 字符串，不要重复前文，确保最终拼起来是完整合法的 JSON。' }
+      ], { streamOverride: false, temperature: 0.2 });
+      raw += more;
+    }
+
+    const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const a = cleaned.indexOf('{'), b = cleaned.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('模型未返回有效 JSON 结构，请重试');
+    const parsed = JSON.parse(cleaned.slice(a, b + 1));
+    const list = Array.isArray(parsed.entries) ? parsed.entries : [];
+    if (!list.length) throw new Error('未拆分出世界书条目，请重试');
+
+    const bookName = ((state.currentScript.title || '剧本').replace(/[\\/:*?"<>|]/g, '').trim() || '剧本') + '_世界书';
+    const entriesDict = {};
+    list.forEach((item, idx) => {
+      const title = String(item.name || item.comment || `条目 ${idx + 1}`).trim();
+      const rawKeys = Array.isArray(item.keys) ? item.keys : (Array.isArray(item.key) ? item.key : []);
+      const keys = rawKeys.map(k => String(k).trim()).filter(Boolean);
+      const isConst = Boolean(item.constant);
+      const content = String(item.content || '').trim();
+      entriesDict[String(idx)] = {
+        uid: idx,
+        id: idx,
+        key: keys,
+        keys: keys,
+        keysecondary: [],
+        secondary_keys: [],
+        comment: title,
+        name: title,
+        content: content,
+        constant: isConst,
+        selective: !isConst,
+        insertion_order: 100 + idx,
+        order: 100 + idx,
+        position: 0,
+        disable: false,
+        enabled: true,
+        excludeRecursion: false,
+        preventRecursion: false,
+        probability: 100,
+        useProbability: true,
+        depth: 4,
+        group: ''
+      };
+    });
+
+    const kelivoWorldbook = {
+      name: bookName,
+      description: '由 BG剧本生成库2.0 自动拆分生成，适配 Kelivo 导入',
+      scan_depth: 4,
+      token_budget: 2048,
+      recursive_scanning: false,
+      entries: entriesDict
+    };
+
+    const blob = new Blob([JSON.stringify(kelivoWorldbook, null, 2)], { type: 'application/json;charset=utf-8' });
+    downloadBlob(blob, `${bookName}.json`);
+    showToast(`已成功拆分 ${list.length} 个条目并导出世界书 JSON`);
+  } catch (err) {
+    showToast('世界书导出失败：' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '导出世界书 JSON';
+    setStudioLoading(false);
+  }
 }
 
 function saveCurrentToLibrary(silent = false) {
   const s = state.currentScript;
-  if (!s.outline && !s.finalFullText) { if (!silent) showToast('还没有生成内容可保存'); return; }
-  const record = { id: s.id || ('lib_' + Date.now()), title: s.title || (s.global.world[0] ? s.global.world[0] + '剧本' : '未命名剧本'), updatedAt: new Date().toISOString(), world: [...(s.global.world || [])], tone: [...(s.global.tone || [])], charCount: s.characters.length, hasFull: !!s.finalFullText, snippet: (s.outline || s.finalFullText || '').slice(0, 88), snapshot: JSON.parse(JSON.stringify(s)) };
+  if (!s.outline && !s.finalFullText && !s.detailOnlyText) { if (!silent) showToast('还没有生成内容可保存'); return; }
+  const record = { id: s.id || ('lib_' + Date.now()), title: s.title || (s.global.world[0] ? s.global.world[0] + '剧本' : '未命名剧本'), updatedAt: new Date().toISOString(), world: [...(s.global.world || [])], tone: [...(s.global.tone || [])], charCount: s.characters.length, hasFull: !!(s.finalFullText || s.detailOnlyText), snippet: (s.outline || s.detailOnlyText || s.finalFullText || '').slice(0, 88), snapshot: JSON.parse(JSON.stringify(s)) };
   s.id = record.id;
   const idx = state.library.findIndex(x => x.id === record.id);
   if (idx >= 0) state.library.splice(idx, 1);
@@ -1213,11 +1464,12 @@ function loadFromLibrary(id) {
   if (state.currentScript.id !== id) archiveDraftIfNeeded();
   const fresh = state.library.find(x => x.id === id) || item;
   state.currentScript = { ...createEmptyDraft(), ...JSON.parse(JSON.stringify(fresh.snapshot)) };
-  state.studioStep = state.currentScript.finalFullText ? 2 : 1; state.tagStripOpen = false;
+  state.studioStep = (state.currentScript.finalFullText || state.currentScript.detailOnlyText) ? 2 : 1;
+  state.tagStripOpen = false;
   persistDraft(); switchPage('studio'); showToast('已载入该剧本');
 }
-function copyLibraryItem(id) { const item = state.library.find(x => x.id === id); if (item) copyTextSafe(item.snapshot.finalFullText || item.snapshot.outline || ''); }
-function exportLibraryItem(id, type) { const item = state.library.find(x => x.id === id); if (!item) return; const txt = item.snapshot.finalFullText || item.snapshot.outline || ''; if (type === 'docx') exportFinalDocx(txt, item.title); else exportFinalTxt(txt, item.title); }
+function copyLibraryItem(id) { const item = state.library.find(x => x.id === id); if (item) copyTextSafe(item.snapshot.finalFullText || item.snapshot.detailOnlyText || item.snapshot.outline || ''); }
+function exportLibraryItem(id, type) { const item = state.library.find(x => x.id === id); if (!item) return; const txt = item.snapshot.finalFullText || item.snapshot.detailOnlyText || item.snapshot.outline || ''; if (type === 'docx') exportFinalDocx(txt, item.title); else exportFinalTxt(txt, item.title); }
 function deleteLibraryItem(id) { if (!confirm('确定删除这份剧本吗？删除后无法恢复。')) return; state.library = state.library.filter(x => x.id !== id); persistLibrary(); renderLibrary(); showToast('已从剧本库删除'); }
 
 function renderSettings() {
@@ -1228,31 +1480,45 @@ function renderSettings() {
   document.getElementById('apiMaxTokens').value = state.settings.maxTokens;
   document.getElementById('apiStream').checked = !!state.settings.stream;
   updateParamDisplay(false); renderModelSelect();
-  document.getElementById('stylePromptInput').value = state.stylePrompt || '';
-  updateStylePromptPreview();
+
+  document.getElementById('promptOutlineInput').value = state.prompts.outline || DEFAULT_PROMPTS.outline;
+  document.getElementById('promptDetailInput').value = state.prompts.detail || DEFAULT_PROMPTS.detail;
+  document.getElementById('promptWorldbookInput').value = state.prompts.worldbook || DEFAULT_PROMPTS.worldbook;
+  updatePromptPreviews();
+
   document.getElementById('tplHeaderInput').value = state.template.header;
   document.getElementById('tplMidInput').value = state.template.middle;
   document.getElementById('tplFooterInput').value = state.template.footer;
 }
-function updateStylePromptPreview() {
-  const el = document.getElementById('stylePromptPreview'), txt = (state.stylePrompt || '').trim();
-  if (!el) return;
-  el.textContent = txt ? `已填写 ${txt.length} 字：${txt.slice(0, 28)}` : '未填写，点击粘贴你的文笔限制指令';
-  el.className = 'cat-preview' + (txt ? ' has-val' : '');
+
+function updatePromptPreviews() {
+  const o = (state.prompts.outline || '').trim();
+  const d = (state.prompts.detail || '').trim();
+  const w = (state.prompts.worldbook || '').trim();
+  const elO = document.getElementById('previewOutlinePrompt');
+  const elD = document.getElementById('previewDetailPrompt');
+  const elW = document.getElementById('previewWorldbookPrompt');
+  if (elO) elO.textContent = `当前 ${o.length} 字：${o.slice(0, 26)}...`;
+  if (elD) elD.textContent = `当前 ${d.length} 字：${d.slice(0, 26)}...`;
+  if (elW) elW.textContent = `当前 ${w.length} 字：${w.slice(0, 26)}...`;
 }
-function saveStylePrompt(toast = false) {
-  state.stylePrompt = document.getElementById('stylePromptInput').value;
-  try { localStorage.setItem(STORAGE_KEYS.stylePrompt, state.stylePrompt); } catch (e) {}
-  updateStylePromptPreview();
-  if (toast) showToast('剧本文笔限制指令已保存');
+
+function saveCustomPrompts(toast = false) {
+  state.prompts.outline = document.getElementById('promptOutlineInput').value;
+  state.prompts.detail = document.getElementById('promptDetailInput').value;
+  state.prompts.worldbook = document.getElementById('promptWorldbookInput').value;
+  try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(state.prompts)); } catch (e) {}
+  updatePromptPreviews();
+  if (toast) showToast('指令已保存到本地');
 }
-function clearStylePrompt() {
-  state.stylePrompt = '';
-  document.getElementById('stylePromptInput').value = '';
-  try { localStorage.removeItem(STORAGE_KEYS.stylePrompt); } catch (e) {}
-  updateStylePromptPreview();
-  showToast('已清空文笔限制指令');
+
+function resetSinglePrompt(key) {
+  state.prompts[key] = DEFAULT_PROMPTS[key];
+  try { localStorage.setItem(STORAGE_KEYS.prompts, JSON.stringify(state.prompts)); } catch (e) {}
+  renderSettings();
+  showToast('已恢复该窗口的默认指令');
 }
+
 function renderModelSelect() {
   const sel = document.getElementById('apiModelSelect'), models = state.settings.models || [];
   sel.innerHTML = models.length ? models.map(m => `<option value="${escapeHtml(m)}" ${m === state.settings.model ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('') : `<option value="${escapeHtml(state.settings.model || '')}">${escapeHtml(state.settings.model || '请点击下方自动获取模型')}</option>`;
